@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: Build and pack
+    # WinUI 3 is Windows-only: the markup compiler and the Windows App SDK
+    # build pipeline both need a Windows runner.
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Glisse.sln
+
+      - name: Build
+        run: dotnet build Glisse.sln --configuration Release --no-restore
+
+      - name: Pack the library
+        run: dotnet pack src/Glisse/Glisse.csproj --configuration Release --no-build --output artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget
+          path: artifacts/*.nupkg
+
+  demo:
+    name: Publish the demo (${{ matrix.rid }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [win-x64, win-arm64]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # The sample is unpackaged and carries its own copy of the Windows App
+      # SDK, so what comes out of here is a folder anyone can run - no MSIX, no
+      # runtime install, and nothing that needs a signing certificate.
+      - name: Publish
+        run: >
+          dotnet publish samples/Glisse.Demo/Glisse.Demo.csproj
+          --configuration Release
+          --runtime ${{ matrix.rid }}
+          --output publish/${{ matrix.rid }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Glisse.Demo-${{ matrix.rid }}
+          path: publish/${{ matrix.rid }}

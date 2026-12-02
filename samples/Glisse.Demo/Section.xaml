@@ -1,0 +1,29 @@
+<UserControl
+    x:Class="Glisse.Demo.Section"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    IsTabStop="False">
+
+    <!-- One titled block on a demo page: a heading, a line of explanation, and
+         whatever is being shown, on its own piece of glass. -->
+    <StackPanel>
+        <TextBlock
+            FontSize="17"
+            FontWeight="SemiBold"
+            Foreground="{ThemeResource GlisseForegroundBrush}"
+            Text="{x:Bind Title, Mode=OneWay}" />
+
+        <TextBlock
+            x:Name="NoteText"
+            Margin="0,2,0,0"
+            FontSize="13"
+            Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+            Text="{x:Bind Note, Mode=OneWay}"
+            TextWrapping="Wrap" />
+
+        <glisse:Glass Margin="0,10,0,0" Padding="18" Variant="Regular">
+            <ContentPresenter Content="{x:Bind Body, Mode=OneWay}" />
+        </glisse:Glass>
+    </StackPanel>
+</UserControl>

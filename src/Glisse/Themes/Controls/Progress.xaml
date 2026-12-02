@@ -1,0 +1,76 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse"
+    xmlns:controls="using:Glisse.Controls">
+
+    <Style x:Key="GlisseProgressStyle" TargetType="controls:Progress">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="MinWidth" Value="80" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Progress">
+                    <Grid x:Name="PART_Track" Background="Transparent">
+
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="ProgressStates">
+                                <VisualState x:Name="Determinate" />
+                                <VisualState x:Name="Indeterminate">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_Indeterminate.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <glisse:GlassLayer
+                            BlurAmount="{ThemeResource GlisseBlur}"
+                            CornerRadius="3"
+                            Tint="{ThemeResource GlisseGlassColor}"
+                            Variant="Control" />
+
+                        <Border
+                            Background="{ThemeResource GlisseOffBrush}"
+                            CornerRadius="3"
+                            IsHitTestVisible="False" />
+
+                        <!-- Clipped to the track so the fill and the sweeping
+                             lozenge both stop at the rounded ends. -->
+                        <Grid CornerRadius="3" IsHitTestVisible="False">
+
+                            <Border
+                                x:Name="PART_Fill"
+                                Width="0"
+                                HorizontalAlignment="Left"
+                                Background="{ThemeResource GlisseFillBrush}"
+                                CornerRadius="3" />
+
+                            <Border
+                                x:Name="PART_Indeterminate"
+                                Width="40"
+                                HorizontalAlignment="Left"
+                                Background="{ThemeResource GlisseFillBrush}"
+                                CornerRadius="3"
+                                Visibility="Collapsed" />
+
+                        </Grid>
+
+                        <Border
+                            BorderBrush="{ThemeResource GlisseRimBrush}"
+                            BorderThickness="{ThemeResource GlisseRimThickness}"
+                            CornerRadius="3"
+                            IsHitTestVisible="False"
+                            Opacity="{ThemeResource GlisseRimShine}" />
+
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseProgressStyle}" TargetType="controls:Progress" />
+
+</ResourceDictionary>

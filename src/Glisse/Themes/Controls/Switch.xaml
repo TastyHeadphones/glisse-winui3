@@ -1,0 +1,97 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse"
+    xmlns:controls="using:Glisse.Controls">
+
+    <Style x:Key="GlisseSwitchStyle" TargetType="controls:Switch">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Switch">
+                    <Grid x:Name="LayoutRoot" Background="Transparent">
+
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="ToggleStates">
+                                <VisualState x:Name="Off" />
+                                <VisualState x:Name="On">
+                                    <VisualState.Setters>
+                                        <Setter Target="TrackFill.Background" Value="{ThemeResource GlisseOnBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="LayoutRoot.Opacity" Value="0.4" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <!-- The track is glass too, so the thumb's lens has
+                             something of its own to bend, not just the page. -->
+                        <glisse:GlassLayer
+                            x:Name="PART_Track"
+                            BlurAmount="{ThemeResource GlisseBlur}"
+                            CornerRadius="15.5"
+                            Tint="{ThemeResource GlisseGlassColor}"
+                            Variant="Control" />
+
+                        <Border
+                            x:Name="TrackFill"
+                            Background="{ThemeResource GlisseOffBrush}"
+                            CornerRadius="15.5"
+                            IsHitTestVisible="False" />
+
+                        <Border
+                            x:Name="TrackRim"
+                            BorderBrush="{ThemeResource GlisseRimBrush}"
+                            BorderThickness="{ThemeResource GlisseRimThickness}"
+                            CornerRadius="15.5"
+                            IsHitTestVisible="False"
+                            Opacity="{ThemeResource GlisseRimShine}" />
+
+                        <!-- The thumb: a circle of clear glass whose zoom is
+                             above 1, so it magnifies the track under it. Its
+                             travel is a composition translation set in code. -->
+                        <Grid
+                            x:Name="PART_Thumb"
+                            Margin="2"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center">
+
+                            <glisse:GlassLayer
+                                x:Name="PART_ThumbMaterial"
+                                BlurAmount="2"
+                                CornerRadius="13.5"
+                                Saturation="1.1"
+                                Tint="#F2FFFFFF"
+                                Variant="Clear"
+                                Zoom="{ThemeResource GlisseLensZoom}" />
+
+                            <Border
+                                x:Name="ThumbShine"
+                                Background="{ThemeResource GlisseLensShineBrush}"
+                                CornerRadius="13.5"
+                                IsHitTestVisible="False" />
+
+                            <Border
+                                x:Name="ThumbRim"
+                                BorderBrush="#40000000"
+                                BorderThickness="0.5"
+                                CornerRadius="13.5"
+                                IsHitTestVisible="False" />
+
+                        </Grid>
+
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseSwitchStyle}" TargetType="controls:Switch" />
+
+</ResourceDictionary>

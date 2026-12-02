@@ -1,0 +1,113 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse"
+    xmlns:controls="using:Glisse.Controls">
+
+    <!--
+        The three-layer stack every Glisse control is built from.
+
+        Order matters and is not negotiable. A composition visual attached to an
+        element draws above that element's own background and border, so the
+        material cannot also carry the rim: the GlassLayer samples and frosts
+        the backdrop, and the rim, dispersion and state overlays are siblings
+        stacked over it in declaration order. Content comes last so a label is
+        never behind the glass it sits on.
+    -->
+    <Style x:Key="GlisseGlassStyle" TargetType="controls:Glass">
+        <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
+        <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource GlisseFontSizeMedium}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource GlissePanelCornerRadius}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Glass">
+                    <Grid x:Name="LayoutRoot" Background="Transparent">
+
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverOverlay.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverOverlay.Opacity" Value="1" />
+                                        <Setter Target="PressOverlay.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="LayoutRoot.Opacity" Value="0.4" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <!-- 1. The material: the frosted, tinted, optionally
+                             magnified backdrop. Configured from code so the
+                             Brush-typed Tint can be resolved against the theme. -->
+                        <glisse:GlassLayer
+                            x:Name="PART_Material"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BlurAmount="{ThemeResource GlisseBlur}"
+                            Saturation="{ThemeResource GlisseGlassSaturation}" />
+
+                        <!-- 2a. Dispersion: the faint spectrum a real bevel
+                             splits out of the light passing through it. -->
+                        <Border
+                            x:Name="Dispersion"
+                            BorderBrush="{ThemeResource GlisseDispersionBrush}"
+                            BorderThickness="{ThemeResource GlisseRimThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            Opacity="{ThemeResource GlisseGlassDispersion}" />
+
+                        <!-- 2b. The rim: lit along the top edge, shadowed below. -->
+                        <Border
+                            x:Name="Rim"
+                            BorderBrush="{ThemeResource GlisseRimBrush}"
+                            BorderThickness="{ThemeResource GlisseRimThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            Opacity="{ThemeResource GlisseRimShine}" />
+
+                        <Border
+                            x:Name="HoverOverlay"
+                            Background="{ThemeResource GlisseHoverOverlayBrush}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            Opacity="0" />
+
+                        <Border
+                            x:Name="PressOverlay"
+                            Background="{ThemeResource GlissePressOverlayBrush}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            Opacity="0" />
+
+                        <!-- 3. The content. -->
+                        <ContentPresenter
+                            x:Name="ContentPresenter"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            ContentTransitions="{TemplateBinding ContentTransitions}" />
+
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseGlassStyle}" TargetType="controls:Glass" />
+
+</ResourceDictionary>

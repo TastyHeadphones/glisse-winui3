@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>Glisse.Demo</RootNamespace>
+    <AssemblyName>Glisse.Demo</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <UseWinUI>true</UseWinUI>
+
+    <!-- Required even though nothing here is packaged as MSIX. This property is
+         what turns on the Windows App SDK's own build pipeline, and that
+         pipeline is what indexes the app's XAML into a resources.pri. Without
+         the index, `ms-appx:///Microsoft.UI.Xaml/Themes/themeresources.xaml`
+         cannot be resolved and the app dies at startup inside XamlControlsResources. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+
+    <!-- Unpackaged, self-contained Windows App SDK: runs with no MSIX and no
+         separate runtime install, which keeps CI free of code-signing. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>false</SelfContained>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+
+    <!-- The library targets net8.0 so it works with the widest range of apps.
+         The sample is framework-dependent on .NET itself, so it rolls forward
+         to whatever newer runtime a machine actually has rather than demanding
+         exactly 8.0. -->
+    <RollForward>LatestMajor</RollForward>
+
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.*" />
+    <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.3.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Glisse\Glisse.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,49 @@
+<Project>
+
+  <!--
+    Windows App SDK 1.6 keeps its own resource pipeline behind one gate:
+    MsixPackageSupport, which Microsoft.Build.Msix.props leaves false unless a
+    project asks for the tooling. With it off, Microsoft.Build.Msix.Common.props
+    never loads, so the two pipeline gates below fall back to "true" and the
+    build selects the legacy MrtCore PRI path - whose MSBuild tasks ship only
+    with Visual Studio Appx tooling, so the build dies with MSB4062 on
+    Microsoft.Build.Packaging.Pri.Tasks.dll.
+
+    Every WinUI project here therefore sets EnableMsixTooling (see each csproj),
+    which turns the pipeline on, and these two gates are set here as well so
+    that the self-contained Microsoft.Build.Msix pipeline inside the
+    Microsoft.WindowsAppSDK package is chosen even in a project that has not.
+    The upshot: `dotnet build` works with no Visual Studio install, and the
+    resources.pri an app needs to resolve ms-appx XAML is still generated.
+  -->
+  <PropertyGroup Label="PRI pipeline">
+    <EnablePriGenTooling>false</EnablePriGenTooling>
+    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- Shared identity -->
+    <Product>Glisse for WinUI 3</Product>
+    <Company>Glisse WinUI 3 contributors</Company>
+    <Copyright>Copyright (c) Glisse WinUI 3 contributors</Copyright>
+    <Version>0.1.0</Version>
+
+    <!-- Language -->
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>CS1591</WarningsNotAsErrors>
+
+    <!-- Determinism / reproducibility -->
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- Windows App SDK -->
+    <WindowsAppSdkVersion>1.6.250228001</WindowsAppSdkVersion>
+    <Win2DVersion>1.3.2</Win2DVersion>
+    <CsWinRTVersion>2.1.5</CsWinRTVersion>
+  </PropertyGroup>
+
+</Project>

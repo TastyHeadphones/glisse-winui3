@@ -1,0 +1,24 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Glisse.Controls">
+
+    <Style x:Key="GlisseSpinnerStyle" TargetType="controls:Spinner">
+        <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Spinner">
+                    <!-- The spokes are built in code: their geometry depends on
+                         the size and the count together. -->
+                    <Grid x:Name="PART_Spokes" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseSpinnerStyle}" TargetType="controls:Spinner" />
+
+</ResourceDictionary>

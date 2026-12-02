@@ -1,0 +1,220 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse"
+    xmlns:controls="using:Glisse.Controls">
+
+    <!-- The small round button that clears a field. -->
+    <Style x:Key="GlisseInputClearButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{ThemeResource GlisseSecondaryForegroundBrush}" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Chip.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Chip.Opacity" Value="1" />
+                                        <Setter Target="Root.Opacity" Value="0.7" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border
+                            x:Name="Chip"
+                            Background="{ThemeResource GlisseHoverOverlayBrush}"
+                            CornerRadius="9"
+                            Opacity="0" />
+
+                        <FontIcon
+                            FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                            FontSize="10"
+                            Foreground="{TemplateBinding Foreground}"
+                            Glyph="&#xE711;" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="GlisseInputTemplate" TargetType="controls:Input">
+        <Grid x:Name="LayoutRoot" Background="Transparent">
+
+            <!--
+                The inner TextBox keeps its own template, so the placeholder,
+                the selection, the caret and the context menu all keep working.
+                Only its chrome is taken away, by overriding the theme brushes
+                it draws with - a bare copy of the template would have to
+                reimplement the placeholder's own show-and-hide logic.
+            -->
+            <Grid.Resources>
+                <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
+
+                <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+                <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+                <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="Transparent" />
+
+                <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+                <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+                <Thickness x:Key="TextControlThemePadding">0</Thickness>
+
+                <StaticResource x:Key="TextControlForeground" ResourceKey="GlisseForegroundBrush" />
+                <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="GlisseForegroundBrush" />
+                <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="GlisseForegroundBrush" />
+                <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="GlisseDisabledForegroundBrush" />
+
+                <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="GlissePlaceholderBrush" />
+                <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="GlissePlaceholderBrush" />
+                <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="GlissePlaceholderBrush" />
+                <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="GlisseDisabledForegroundBrush" />
+
+                <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="GlisseFillBrush" />
+            </Grid.Resources>
+
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="ClearStates">
+                    <VisualState x:Name="ClearHidden" />
+                    <VisualState x:Name="ClearVisible">
+                        <VisualState.Setters>
+                            <Setter Target="PART_ClearButton.Visibility" Value="Visible" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="TrailingStates">
+                    <VisualState x:Name="TrailingHidden" />
+                    <VisualState x:Name="TrailingVisible">
+                        <VisualState.Setters>
+                            <Setter Target="TrailingPresenter.Visibility" Value="Visible" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="IconStates">
+                    <VisualState x:Name="NoIcon">
+                        <VisualState.Setters>
+                            <Setter Target="PART_IconPresenter.Visibility" Value="Collapsed" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="WithIcon" />
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Target="LayoutRoot.Opacity" Value="0.4" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <glisse:GlassLayer
+                BlurAmount="{ThemeResource GlisseBlur}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Tint="{ThemeResource GlisseGlassColor}"
+                Variant="Control" />
+
+            <Border
+                BorderBrush="{ThemeResource GlisseDispersionBrush}"
+                BorderThickness="{ThemeResource GlisseRimThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                IsHitTestVisible="False"
+                Opacity="{ThemeResource GlisseGlassDispersion}" />
+
+            <Border
+                BorderBrush="{ThemeResource GlisseRimBrush}"
+                BorderThickness="{ThemeResource GlisseRimThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                IsHitTestVisible="False"
+                Opacity="{ThemeResource GlisseRimShine}" />
+
+            <Grid Padding="{TemplateBinding Padding}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ContentPresenter
+                    x:Name="PART_IconPresenter"
+                    Grid.Column="0"
+                    Width="16"
+                    Height="16"
+                    VerticalAlignment="Center"
+                    Content="{TemplateBinding Icon}"
+                    Foreground="{ThemeResource GlisseSecondaryForegroundBrush}" />
+
+                <TextBox
+                    x:Name="PART_TextBox"
+                    Grid.Column="1"
+                    MinHeight="0"
+                    MinWidth="0"
+                    Padding="0"
+                    VerticalAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    FontFamily="{TemplateBinding FontFamily}"
+                    FontSize="{TemplateBinding FontSize}"
+                    PlaceholderText="{TemplateBinding PlaceholderText}"
+                    TextWrapping="NoWrap"
+                    UseSystemFocusVisuals="False" />
+
+                <Grid Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center">
+
+                    <ContentPresenter
+                        x:Name="TrailingPresenter"
+                        VerticalAlignment="Center"
+                        Content="{TemplateBinding Trailing}"
+                        Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                        Visibility="Collapsed" />
+
+                    <Button
+                        x:Name="PART_ClearButton"
+                        Style="{StaticResource GlisseInputClearButtonStyle}"
+                        Visibility="Collapsed" />
+
+                </Grid>
+
+            </Grid>
+
+        </Grid>
+    </ControlTemplate>
+
+    <Style x:Key="GlisseInputStyle" TargetType="controls:Input">
+        <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
+        <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource GlisseFontSizeMedium}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource GlisseControlCornerRadiusMedium}" />
+        <Setter Property="Padding" Value="{ThemeResource GlisseControlPaddingMedium}" />
+        <Setter Property="MinWidth" Value="140" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template" Value="{StaticResource GlisseInputTemplate}" />
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseInputStyle}" TargetType="controls:Input" />
+
+    <!-- SearchField is an Input with a magnifier and a clear button, so it
+         shares the template rather than copying it. -->
+    <Style x:Key="GlisseSearchFieldStyle" BasedOn="{StaticResource GlisseInputStyle}" TargetType="controls:SearchField" />
+
+    <Style BasedOn="{StaticResource GlisseSearchFieldStyle}" TargetType="controls:SearchField" />
+
+</ResourceDictionary>

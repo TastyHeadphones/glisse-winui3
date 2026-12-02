@@ -1,0 +1,287 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse"
+    xmlns:controls="using:Glisse.Controls">
+
+    <!--
+        A hit target and nothing else. A stock Button would bring its own
+        background and border, and those come from ButtonBackground* theme
+        resources that beat a local Background setter in the Pressed and
+        PointerOver states - so the glass underneath would be covered by Fluent
+        grey exactly when the control is being used.
+    -->
+    <Style x:Key="GlisseTriggerButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <ContentPresenter
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== The popped-up list card ===================== -->
+
+    <Style x:Key="GlisseListRowStyle" TargetType="controls:ListRow">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
+        <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource GlisseFontSizeMedium}" />
+        <Setter Property="Padding" Value="10,7,10,7" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:ListRow">
+                    <Grid x:Name="Root" Background="Transparent" CornerRadius="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="SelectionStates">
+                                <VisualState x:Name="Unselected" />
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Tick.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="IconStates">
+                                <VisualState x:Name="NoIcon">
+                                    <VisualState.Setters>
+                                        <Setter Target="IconPresenter.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="WithIcon" />
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                        <Setter Target="Root.Opacity" Value="0.8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="0.4" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border
+                            x:Name="Hover"
+                            Grid.ColumnSpan="3"
+                            Background="{ThemeResource GlisseSelectionBrush}"
+                            CornerRadius="8"
+                            Opacity="0" />
+
+                        <ContentControl
+                            x:Name="IconPresenter"
+                            Grid.Column="0"
+                            Width="16"
+                            Height="16"
+                            Margin="8,0,6,0"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Icon}"
+                            Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                            Style="{StaticResource GlisseIconSlotStyle}" />
+
+                        <ContentPresenter
+                            Grid.Column="1"
+                            Padding="{TemplateBinding Padding}"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            FontSize="{TemplateBinding FontSize}"
+                            Foreground="{TemplateBinding Foreground}" />
+
+                        <FontIcon
+                            x:Name="Tick"
+                            Grid.Column="2"
+                            Margin="4,0,10,0"
+                            VerticalAlignment="Center"
+                            FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                            FontSize="12"
+                            Foreground="{ThemeResource GlisseFillBrush}"
+                            Glyph="&#xE73E;"
+                            Visibility="Collapsed" />
+
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseListRowStyle}" TargetType="controls:ListRow" />
+
+    <Style x:Key="GlisseListRowPanelStyle" TargetType="controls:ListRowPanel">
+        <Setter Property="MaxHeight" Value="320" />
+        <Setter Property="MinWidth" Value="160" />
+        <Setter Property="CornerRadius" Value="{ThemeResource GlisseMenuCornerRadius}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:ListRowPanel">
+                    <Grid x:Name="LayoutRoot">
+
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="ContentStates">
+                                <VisualState x:Name="HasItems" />
+                                <VisualState x:Name="Empty">
+                                    <VisualState.Setters>
+                                        <Setter Target="EmptyPresenter.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <!-- A card that opens over the page is Regular glass:
+                             it has to be readable over whatever it lands on. -->
+                        <glisse:GlassLayer
+                            BlurAmount="{ThemeResource GlisseBlur}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Tint="{ThemeResource GlisseGlassRegularColor}"
+                            Variant="Regular" />
+
+                        <Border
+                            BorderBrush="{ThemeResource GlisseRimBrush}"
+                            BorderThickness="{ThemeResource GlisseRimThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            Opacity="{ThemeResource GlisseRimShine}" />
+
+                        <ScrollViewer
+                            Margin="4"
+                            HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="PART_Rows" />
+                        </ScrollViewer>
+
+                        <ContentPresenter
+                            x:Name="EmptyPresenter"
+                            Margin="14,12,14,12"
+                            HorizontalAlignment="Center"
+                            Content="{TemplateBinding EmptyContent}"
+                            FontFamily="{ThemeResource GlisseFontFamily}"
+                            FontSize="{ThemeResource GlisseFontSizeMedium}"
+                            Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                            Visibility="Collapsed" />
+
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseListRowPanelStyle}" TargetType="controls:ListRowPanel" />
+
+    <!-- ============================= Select ============================= -->
+
+    <Style x:Key="GlisseSelectStyle" TargetType="controls:Select">
+        <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
+        <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource GlisseFontSizeMedium}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource GlisseControlCornerRadiusMedium}" />
+        <Setter Property="Padding" Value="{ThemeResource GlisseControlPaddingMedium}" />
+        <Setter Property="MinWidth" Value="120" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Select">
+                    <Grid x:Name="LayoutRoot" Background="Transparent">
+
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="LayoutRoot.Opacity" Value="0.4" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <glisse:GlassLayer
+                            BlurAmount="{ThemeResource GlisseBlur}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Tint="{ThemeResource GlisseGlassColor}"
+                            Variant="Control" />
+
+                        <Border
+                            BorderBrush="{ThemeResource GlisseDispersionBrush}"
+                            BorderThickness="{ThemeResource GlisseRimThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            Opacity="{ThemeResource GlisseGlassDispersion}" />
+
+                        <Border
+                            BorderBrush="{ThemeResource GlisseRimBrush}"
+                            BorderThickness="{ThemeResource GlisseRimThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            Opacity="{ThemeResource GlisseRimShine}" />
+
+                        <!-- The whole surface is the trigger, so the chevron
+                             needs no hit target of its own. -->
+                        <Button
+                            x:Name="PART_Trigger"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            VerticalContentAlignment="Center"
+                            Style="{StaticResource GlisseTriggerButtonStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <ContentPresenter
+                                    x:Name="PART_Display"
+                                    VerticalAlignment="Center"
+                                    FontSize="{TemplateBinding FontSize}"
+                                    Foreground="{TemplateBinding Foreground}" />
+
+                                <FontIcon
+                                    Grid.Column="1"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                    FontSize="10"
+                                    Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                                    Glyph="&#xE70D;" />
+                            </Grid>
+                        </Button>
+
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseSelectStyle}" TargetType="controls:Select" />
+
+</ResourceDictionary>

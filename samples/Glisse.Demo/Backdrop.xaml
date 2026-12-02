@@ -1,0 +1,92 @@
+<UserControl
+    x:Class="Glisse.Demo.Backdrop"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsHitTestVisible="False"
+    IsTabStop="False">
+
+    <!--
+        Glass is only glass against something worth refracting. A flat fill
+        makes every control look like a grey box, so the window gets colour,
+        soft edges and some fine detail: the blur has gradients to smear, the
+        lens has edges to magnify, and dispersion has light to split.
+    -->
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Offset="0" Color="#FF1B1035" />
+                <GradientStop Offset="0.45" Color="#FF123A52" />
+                <GradientStop Offset="1" Color="#FF3A1140" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Ellipse
+            Width="760"
+            Height="760"
+            Margin="-180,-240,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Offset="0" Color="#CC3BA7FF" />
+                    <GradientStop Offset="1" Color="#003BA7FF" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <Ellipse
+            Width="620"
+            Height="620"
+            Margin="0,0,-140,-200"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Offset="0" Color="#CCFF4FA3" />
+                    <GradientStop Offset="1" Color="#00FF4FA3" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <Ellipse
+            Width="480"
+            Height="480"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Offset="0" Color="#B334E6C0" />
+                    <GradientStop Offset="1" Color="#0034E6C0" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <Ellipse
+            Width="360"
+            Height="360"
+            Margin="0,80,220,0"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Offset="0" Color="#A6FFC53B" />
+                    <GradientStop Offset="1" Color="#00FFC53B" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <!-- Fine, regular detail. A lens magnifies it visibly, which is how you
+             can tell real magnification from a gloss effect. -->
+        <Grid x:Name="Ruling" Opacity="0.14">
+            <Grid.Background>
+                <LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="0,16" SpreadMethod="Repeat">
+                    <GradientStop Offset="0" Color="#FFFFFFFF" />
+                    <GradientStop Offset="0.12" Color="#FFFFFFFF" />
+                    <GradientStop Offset="0.13" Color="#00FFFFFF" />
+                    <GradientStop Offset="1" Color="#00FFFFFF" />
+                </LinearGradientBrush>
+            </Grid.Background>
+        </Grid>
+
+    </Grid>
+</UserControl>

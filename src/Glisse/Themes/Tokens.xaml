@@ -1,0 +1,389 @@
+<!--
+    Glisse design tokens.
+
+    Every colour and every property of the glass is a resource, so a consumer
+    can retheme the whole app or just one area. This is the XAML equivalent of
+    the web library's CSS custom properties: put an override in any ancestor's
+    Resources and it cascades to everything inside, exactly as setting
+    css:lg-fill on a container does.
+
+        <Grid>
+          <Grid.Resources>
+            <Color x:Key="GlisseFillColor">#FFFF2D55</Color>
+            <SolidColorBrush x:Key="GlisseFillBrush" Color="#FFFF2D55" />
+          </Grid.Resources>
+          ...
+        </Grid>
+
+    Only the tokens documented in the README are API. Anything prefixed
+    GlisseInternal is an implementation detail and may change between versions.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.ThemeDictionaries>
+
+        <!-- ============================ LIGHT ============================ -->
+        <ResourceDictionary x:Key="Light">
+
+            <!-- The glass itself: css:lg-glass -->
+            <Color x:Key="GlisseGlassColor">#40FFFFFF</Color>
+            <Color x:Key="GlisseGlassRegularColor">#59FFFFFF</Color>
+            <Color x:Key="GlisseGlassClearColor">#1AFFFFFF</Color>
+            <SolidColorBrush x:Key="GlisseGlassBrush" Color="#40FFFFFF" />
+
+            <!-- Accent of filled buttons and sliders: css:lg-fill -->
+            <Color x:Key="GlisseFillColor">#FF007AFF</Color>
+            <SolidColorBrush x:Key="GlisseFillBrush" Color="#FF007AFF" />
+            <SolidColorBrush x:Key="GlisseOnFillBrush" Color="#FFFFFFFF" />
+
+            <!-- A switch's track: css:lg-on / css:lg-off -->
+            <Color x:Key="GlisseOnColor">#FF34C759</Color>
+            <SolidColorBrush x:Key="GlisseOnBrush" Color="#FF34C759" />
+            <Color x:Key="GlisseOffColor">#29787880</Color>
+            <SolidColorBrush x:Key="GlisseOffBrush" Color="#29787880" />
+
+            <!-- Destructive actions: css:lg-destructive -->
+            <Color x:Key="GlisseDestructiveColor">#FFFF3B30</Color>
+            <SolidColorBrush x:Key="GlisseDestructiveBrush" Color="#FFFF3B30" />
+
+            <!-- Text and icons on glass: css:lg-foreground -->
+            <SolidColorBrush x:Key="GlisseForegroundBrush" Color="#E6000000" />
+            <SolidColorBrush x:Key="GlisseSecondaryForegroundBrush" Color="#99000000" />
+            <SolidColorBrush x:Key="GlissePlaceholderBrush" Color="#61000000" />
+            <SolidColorBrush x:Key="GlisseDisabledForegroundBrush" Color="#42000000" />
+
+            <!--
+                The rim. Liquid Glass is lit from above: the top edge catches the
+                light, the bottom edge carries the shadow of the bevel. Two
+                brushes rather than one so a control can weight them separately.
+            -->
+            <LinearGradientBrush x:Key="GlisseRimBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Offset="0.0" Color="#D9FFFFFF" />
+                <GradientStop Offset="0.35" Color="#59FFFFFF" />
+                <GradientStop Offset="0.65" Color="#1FFFFFFF" />
+                <GradientStop Offset="1.0" Color="#4DFFFFFF" />
+            </LinearGradientBrush>
+
+            <!--
+                Dispersion: css:lg-glass-dispersion. The rim of real glass splits
+                the light passing through it, so the bevel carries a faint
+                spectrum. A gradient along the edge is a cheap, convincing stand-in
+                for a per-channel refraction pass.
+            -->
+            <LinearGradientBrush x:Key="GlisseDispersionBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Offset="0.00" Color="#2600C8FF" />
+                <GradientStop Offset="0.30" Color="#00FFFFFF" />
+                <GradientStop Offset="0.70" Color="#00FFFFFF" />
+                <GradientStop Offset="1.00" Color="#26FF2D9B" />
+            </LinearGradientBrush>
+
+            <!-- Specular bloom across the top of a lens. -->
+            <LinearGradientBrush x:Key="GlisseLensShineBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Offset="0.0" Color="#8CFFFFFF" />
+                <GradientStop Offset="0.45" Color="#1AFFFFFF" />
+                <GradientStop Offset="1.0" Color="#00FFFFFF" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="GlisseHoverOverlayBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="GlissePressOverlayBrush" Color="#1F000000" />
+            <SolidColorBrush x:Key="GlisseSeparatorBrush" Color="#1F000000" />
+            <SolidColorBrush x:Key="GlisseSelectionBrush" Color="#0F000000" />
+
+            <!-- Overlays: the page behind a dialog, modal or sheet. -->
+            <SolidColorBrush x:Key="GlisseScrimBrush" Color="#40000000" />
+
+            <!-- Edge fades: what dissolves under a bar in a ScrollArea. The
+                 web library masks the content's alpha; a mask over a live
+                 ScrollViewer is not available here, so the edge is veiled
+                 instead, and only once there is something scrolled behind it. -->
+            <LinearGradientBrush x:Key="GlisseFadeTopBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#F2FFFFFF" />
+                <GradientStop Offset="0.65" Color="#73FFFFFF" />
+                <GradientStop Offset="1" Color="#00FFFFFF" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="GlisseFadeBottomBrush" StartPoint="0,1" EndPoint="0,0">
+                <GradientStop Offset="0" Color="#F2FFFFFF" />
+                <GradientStop Offset="0.65" Color="#73FFFFFF" />
+                <GradientStop Offset="1" Color="#00FFFFFF" />
+            </LinearGradientBrush>
+
+            <!-- Sidebar: css:lg-sidebar-glass / css:lg-sidebar-selection -->
+            <Color x:Key="GlisseSidebarGlassColor">#4DFFFFFF</Color>
+            <SolidColorBrush x:Key="GlisseSidebarSelectionBrush" Color="#14000000" />
+
+        </ResourceDictionary>
+
+        <!-- ============================= DARK ============================= -->
+        <ResourceDictionary x:Key="Dark">
+
+            <Color x:Key="GlisseGlassColor">#1FFFFFFF</Color>
+            <Color x:Key="GlisseGlassRegularColor">#2EFFFFFF</Color>
+            <Color x:Key="GlisseGlassClearColor">#0FFFFFFF</Color>
+            <SolidColorBrush x:Key="GlisseGlassBrush" Color="#1FFFFFFF" />
+
+            <Color x:Key="GlisseFillColor">#FF0A84FF</Color>
+            <SolidColorBrush x:Key="GlisseFillBrush" Color="#FF0A84FF" />
+            <SolidColorBrush x:Key="GlisseOnFillBrush" Color="#FFFFFFFF" />
+
+            <Color x:Key="GlisseOnColor">#FF30D158</Color>
+            <SolidColorBrush x:Key="GlisseOnBrush" Color="#FF30D158" />
+            <Color x:Key="GlisseOffColor">#52787880</Color>
+            <SolidColorBrush x:Key="GlisseOffBrush" Color="#52787880" />
+
+            <Color x:Key="GlisseDestructiveColor">#FFFF453A</Color>
+            <SolidColorBrush x:Key="GlisseDestructiveBrush" Color="#FFFF453A" />
+
+            <SolidColorBrush x:Key="GlisseForegroundBrush" Color="#F2FFFFFF" />
+            <SolidColorBrush x:Key="GlisseSecondaryForegroundBrush" Color="#A6FFFFFF" />
+            <SolidColorBrush x:Key="GlissePlaceholderBrush" Color="#73FFFFFF" />
+            <SolidColorBrush x:Key="GlisseDisabledForegroundBrush" Color="#4DFFFFFF" />
+
+            <LinearGradientBrush x:Key="GlisseRimBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Offset="0.0" Color="#8CFFFFFF" />
+                <GradientStop Offset="0.35" Color="#2EFFFFFF" />
+                <GradientStop Offset="0.65" Color="#14FFFFFF" />
+                <GradientStop Offset="1.0" Color="#33FFFFFF" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="GlisseDispersionBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Offset="0.00" Color="#3300C8FF" />
+                <GradientStop Offset="0.30" Color="#00FFFFFF" />
+                <GradientStop Offset="0.70" Color="#00FFFFFF" />
+                <GradientStop Offset="1.00" Color="#33FF2D9B" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="GlisseLensShineBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Offset="0.0" Color="#59FFFFFF" />
+                <GradientStop Offset="0.45" Color="#0FFFFFFF" />
+                <GradientStop Offset="1.0" Color="#00FFFFFF" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="GlisseHoverOverlayBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="GlissePressOverlayBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="GlisseSeparatorBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="GlisseSelectionBrush" Color="#14FFFFFF" />
+
+            <SolidColorBrush x:Key="GlisseScrimBrush" Color="#59000000" />
+
+            <LinearGradientBrush x:Key="GlisseFadeTopBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#F2101010" />
+                <GradientStop Offset="0.65" Color="#73101010" />
+                <GradientStop Offset="1" Color="#00101010" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="GlisseFadeBottomBrush" StartPoint="0,1" EndPoint="0,0">
+                <GradientStop Offset="0" Color="#F2101010" />
+                <GradientStop Offset="0.65" Color="#73101010" />
+                <GradientStop Offset="1" Color="#00101010" />
+            </LinearGradientBrush>
+
+            <Color x:Key="GlisseSidebarGlassColor">#26FFFFFF</Color>
+            <SolidColorBrush x:Key="GlisseSidebarSelectionBrush" Color="#1FFFFFFF" />
+
+        </ResourceDictionary>
+
+        <!-- ========================= HIGH CONTRAST =========================
+             Glass turns opaque and the rim becomes a hard border. The material
+             layer already stops sampling a backdrop under high contrast; these
+             tokens make sure what is left still reads.
+        -->
+        <ResourceDictionary x:Key="HighContrast">
+
+            <Color x:Key="GlisseGlassColor">#FF000000</Color>
+            <Color x:Key="GlisseGlassRegularColor">#FF000000</Color>
+            <Color x:Key="GlisseGlassClearColor">#FF000000</Color>
+            <SolidColorBrush x:Key="GlisseGlassBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <Color x:Key="GlisseFillColor">#FF0000FF</Color>
+            <SolidColorBrush x:Key="GlisseFillBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="GlisseOnFillBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+
+            <Color x:Key="GlisseOnColor">#FF00FF00</Color>
+            <SolidColorBrush x:Key="GlisseOnBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <Color x:Key="GlisseOffColor">#FF808080</Color>
+            <SolidColorBrush x:Key="GlisseOffBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <Color x:Key="GlisseDestructiveColor">#FFFF0000</Color>
+            <SolidColorBrush x:Key="GlisseDestructiveBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+
+            <SolidColorBrush x:Key="GlisseForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="GlisseSecondaryForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="GlissePlaceholderBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="GlisseDisabledForegroundBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+
+            <SolidColorBrush x:Key="GlisseRimBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="GlisseDispersionBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="GlisseLensShineBrush" Color="Transparent" />
+
+            <SolidColorBrush x:Key="GlisseHoverOverlayBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="GlissePressOverlayBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="GlisseSeparatorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="GlisseSelectionBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+
+            <SolidColorBrush x:Key="GlisseScrimBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <!-- High contrast wants a definite edge, not a veil: the system's
+                 own window colour, opaque. -->
+            <SolidColorBrush x:Key="GlisseFadeTopBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="GlisseFadeBottomBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <Color x:Key="GlisseSidebarGlassColor">#FF000000</Color>
+            <SolidColorBrush x:Key="GlisseSidebarSelectionBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- ======================= THEME-INDEPENDENT ======================= -->
+
+    <!-- The glass. All doubles so they can be bound straight onto GlassLayer. -->
+
+    <!-- css:lg-blur: how far glass frosts its backdrop, in px. -->
+    <x:Double x:Key="GlisseBlur">20</x:Double>
+    <!-- Multiplier on the variant's own saturation. 1 keeps the tuned value. -->
+    <x:Double x:Key="GlisseGlassSaturation">1</x:Double>
+    <!-- css:lg-glass-zoom: how much glass magnifies its backdrop about its centre. -->
+    <x:Double x:Key="GlisseGlassZoom">1</x:Double>
+    <!-- How much a lens magnifies. A switch thumb, a slider thumb. -->
+    <x:Double x:Key="GlisseLensZoom">1.45</x:Double>
+    <!-- css:lg-rim-shine: how bright the light on the rim is, 0 to 1. -->
+    <x:Double x:Key="GlisseRimShine">1</x:Double>
+    <!-- css:lg-glass-dispersion: how far the rim splits colours. 0 turns it off. -->
+    <x:Double x:Key="GlisseGlassDispersion">1</x:Double>
+
+    <!--
+        css:lg-press-stretch. True: a drag stretches and squashes pressed glass.
+        False: pressed glass keeps its shape and place, but still lights and grows.
+    -->
+    <x:Boolean x:Key="GlissePressStretch">True</x:Boolean>
+
+    <Thickness x:Key="GlisseRimThickness">1</Thickness>
+
+    <!-- Control heights, matching the shared `size` prop: 28 / 32 / 40. -->
+    <x:Double x:Key="GlisseControlHeightSmall">28</x:Double>
+    <x:Double x:Key="GlisseControlHeightMedium">32</x:Double>
+    <x:Double x:Key="GlisseControlHeightLarge">40</x:Double>
+
+    <!-- Controls are capsules, so each radius is half its height. -->
+    <CornerRadius x:Key="GlisseControlCornerRadiusSmall">14</CornerRadius>
+    <CornerRadius x:Key="GlisseControlCornerRadiusMedium">16</CornerRadius>
+    <CornerRadius x:Key="GlisseControlCornerRadiusLarge">20</CornerRadius>
+
+    <!-- Panels are rounded rectangles, not capsules. -->
+    <CornerRadius x:Key="GlissePanelCornerRadius">24</CornerRadius>
+    <CornerRadius x:Key="GlisseCardCornerRadius">16</CornerRadius>
+    <CornerRadius x:Key="GlisseMenuCornerRadius">14</CornerRadius>
+    <CornerRadius x:Key="GlisseDialogCornerRadius">26</CornerRadius>
+    <CornerRadius x:Key="GlisseModalCornerRadius">16</CornerRadius>
+    <!-- A sheet inset from the window's edges is rounded all round; one that
+         runs the full width keeps its bottom corners square and its tail off
+         the bottom edge. css:lg-sheet-radius -->
+    <CornerRadius x:Key="GlisseSheetCornerRadius">36</CornerRadius>
+    <CornerRadius x:Key="GlisseSheetFullCornerRadius">28,28,0,0</CornerRadius>
+
+    <!-- How wide each overlay grows before it stops. css:lg-dialog-width,
+         css:lg-modal-width, css:lg-sheet-width -->
+    <x:Double x:Key="GlisseDialogWidth">300</x:Double>
+    <x:Double x:Key="GlisseModalWidth">520</x:Double>
+    <x:Double x:Key="GlisseSheetWidth">580</x:Double>
+    <!-- How far an overlay stays clear of the window's edges. A dialog and a
+         modal are centred, so the inset also caps their height; a sheet is
+         pinned to the bottom, so it keeps a gap at the sides and underneath. -->
+    <Thickness x:Key="GlisseDialogInsetThickness">16</Thickness>
+    <Thickness x:Key="GlisseModalInsetThickness">16,32,16,32</Thickness>
+    <Thickness x:Key="GlisseSheetInsetThickness">8,0,8,8</Thickness>
+    <!-- Overlay glass is frosted harder than a control's: css:lg-blur on a
+         dialog is 16, and a modal, which covers more, 30. -->
+    <x:Double x:Key="GlisseDialogBlur">16</x:Double>
+    <x:Double x:Key="GlisseModalBlur">30</x:Double>
+    <x:Double x:Key="GlisseSheetBlur">16</x:Double>
+
+    <Thickness x:Key="GlisseControlPaddingSmall">10,0,10,0</Thickness>
+    <Thickness x:Key="GlisseControlPaddingMedium">14,0,14,0</Thickness>
+    <Thickness x:Key="GlisseControlPaddingLarge">18,0,18,0</Thickness>
+
+    <!-- Type. Segoe UI Variable is the Windows 11 face; the fallbacks keep
+         Windows 10 and any trimmed install looking right. -->
+    <FontFamily x:Key="GlisseFontFamily">Segoe UI Variable Text, Segoe UI Variable, Segoe UI</FontFamily>
+    <FontFamily x:Key="GlisseDisplayFontFamily">Segoe UI Variable Display, Segoe UI Variable, Segoe UI</FontFamily>
+
+    <x:Double x:Key="GlisseFontSizeSmall">13</x:Double>
+    <x:Double x:Key="GlisseFontSizeMedium">14</x:Double>
+    <x:Double x:Key="GlisseFontSizeLarge">15</x:Double>
+    <x:Double x:Key="GlisseFontSizeTitle">17</x:Double>
+    <x:Double x:Key="GlisseFontSizeCaption">12</x:Double>
+
+    <x:Double x:Key="GlisseIconSizeSmall">14</x:Double>
+    <x:Double x:Key="GlisseIconSizeMedium">16</x:Double>
+    <x:Double x:Key="GlisseIconSizeLarge">18</x:Double>
+
+    <!-- Sidebar: css:lg-sidebar-width / css:lg-sidebar-width-icon -->
+    <x:Double x:Key="GlisseSidebarWidth">240</x:Double>
+    <x:Double x:Key="GlisseSidebarWidthIcon">50</x:Double>
+    <!-- css:lg-sidebar-width-mobile: the overlay panel on a narrow layout. -->
+    <x:Double x:Key="GlisseSidebarWidthMobile">280</x:Double>
+    <!-- css:lg-sidebar-inset: how far the panel floats from the window's edges. -->
+    <Thickness x:Key="GlisseSidebarInsetThickness">8</Thickness>
+    <CornerRadius x:Key="GlisseSidebarCornerRadius">16</CornerRadius>
+    <!-- css:lg-blur on a sidebar panel. -->
+    <x:Double x:Key="GlisseSidebarBlur">16</x:Double>
+
+    <!--
+        A slot in a template that holds something other than the control's own
+        Content: an icon, a title, a trailing badge, a footer.
+
+        These have to be ContentControls, never ContentPresenters. A
+        ContentPresenter inside a ContentControl's template falls back to
+        presenting the templated parent's Content whenever its own Content is
+        null, which every optional slot is until it is filled. Two presenters
+        then hold the same element, an element can only have one parent, and
+        the next measure fails with "value does not fall within the expected
+        range" - which WinUI reports, with no stack and no element named, as a
+        bare InvalidCastException at startup. A ContentControl has no such
+        fallback, so an empty slot stays empty.
+
+        Exactly one ContentPresenter per template, bound to Content; every
+        other slot uses one of these.
+    -->
+    <Style x:Key="GlisseSlotStyle" TargetType="ContentControl">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <!-- The same, for a slot whose content is centred in a fixed square. -->
+    <Style
+        x:Key="GlisseIconSlotStyle"
+        BasedOn="{StaticResource GlisseSlotStyle}"
+        TargetType="ContentControl">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!--
+        A slot whose content is usually a line or two of prose, so it wraps.
+        The presenter here is safe: its templated parent is this ContentControl,
+        whose Content is the slot's own, so the fallback described above can
+        only resolve to the same thing.
+    -->
+    <Style
+        x:Key="GlisseTextSlotStyle"
+        BasedOn="{StaticResource GlisseSlotStyle}"
+        TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <ContentPresenter
+                        Padding="{TemplateBinding Padding}"
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                        TextWrapping="Wrap" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

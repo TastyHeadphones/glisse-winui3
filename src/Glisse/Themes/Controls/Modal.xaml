@@ -1,0 +1,170 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse"
+    xmlns:controls="using:Glisse.Controls">
+
+    <Style x:Key="GlisseModalStyle" TargetType="controls:Modal">
+        <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
+        <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource GlisseFontSizeLarge}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource GlisseModalCornerRadius}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Modal">
+                    <Popup x:Name="PART_Popup">
+                        <Grid x:Name="PART_Root" Background="Transparent" TabFocusNavigation="Cycle">
+
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="HeaderStates">
+                                    <VisualState x:Name="NoHeader">
+                                        <VisualState.Setters>
+                                            <Setter Target="Header.Visibility" Value="Collapsed" />
+                                            <Setter Target="Body.Padding" Value="20" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="WithHeader" />
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="FooterStates">
+                                    <VisualState x:Name="NoFooter">
+                                        <VisualState.Setters>
+                                            <Setter Target="FooterPresenter.Visibility" Value="Collapsed" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="WithFooter" />
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="CloseStates">
+                                    <VisualState x:Name="CloseShown" />
+                                    <VisualState x:Name="CloseHidden">
+                                        <VisualState.Setters>
+                                            <Setter Target="PART_CloseButton.Visibility" Value="Collapsed" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="StackStates">
+                                    <VisualState x:Name="Alone" />
+                                    <VisualState x:Name="Stacked">
+                                        <VisualState.Setters>
+                                            <Setter Target="ScrimOver.Opacity" Value="1" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <Border x:Name="PART_Scrim" Background="{ThemeResource GlisseScrimBrush}">
+                                <Border
+                                    x:Name="ScrimOver"
+                                    Background="{ThemeResource GlisseScrimBrush}"
+                                    Opacity="0" />
+                            </Border>
+
+                            <Grid
+                                x:Name="PART_Card"
+                                Margin="{ThemeResource GlisseModalInsetThickness}"
+                                MaxWidth="{ThemeResource GlisseModalWidth}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+
+                                <glisse:GlassLayer
+                                    x:Name="PART_Material"
+                                    BlurAmount="{ThemeResource GlisseModalBlur}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Saturation="{ThemeResource GlisseGlassSaturation}"
+                                    Tint="{ThemeResource GlisseGlassRegularColor}"
+                                    Variant="Regular" />
+
+                                <Border
+                                    BorderBrush="{ThemeResource GlisseRimBrush}"
+                                    BorderThickness="{ThemeResource GlisseRimThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    IsHitTestVisible="False"
+                                    Opacity="{ThemeResource GlisseRimShine}" />
+
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- The body is declared before the header
+                                         so a press on Tab lands in the content
+                                         first, as the web library arranges. The
+                                         header is drawn over it, which is why
+                                         the body is padded clear of it. -->
+                                    <ScrollViewer
+                                        Grid.Row="0"
+                                        HorizontalScrollBarVisibility="Disabled"
+                                        VerticalScrollBarVisibility="Auto">
+                                        <ContentPresenter
+                                            x:Name="Body"
+                                            Padding="20,68,20,20"
+                                            Content="{TemplateBinding Content}"
+                                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                                            FontSize="{TemplateBinding FontSize}"
+                                            Foreground="{TemplateBinding Foreground}" />
+                                    </ScrollViewer>
+
+                                    <Grid
+                                        x:Name="Header"
+                                        Grid.Row="0"
+                                        Height="48"
+                                        Padding="10,0,10,0"
+                                        VerticalAlignment="Top">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <ContentControl
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Content="{TemplateBinding Title}"
+                                            FontSize="{ThemeResource GlisseFontSizeSmall}"
+                                            FontWeight="Bold"
+                                            Foreground="{TemplateBinding Foreground}"
+                                            Style="{StaticResource GlisseSlotStyle}" />
+
+                                        <ContentControl
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            Content="{TemplateBinding Action}"
+                                            Style="{StaticResource GlisseSlotStyle}" />
+
+                                        <controls:Button
+                                            x:Name="PART_CloseButton"
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="Close"
+                                            Size="Small"
+                                            ToolTipService.ToolTip="Close">
+                                            <controls:Button.Icon>
+                                                <FontIcon FontSize="12" Glyph="&#xE711;" />
+                                            </controls:Button.Icon>
+                                        </controls:Button>
+
+                                    </Grid>
+
+                                    <ContentControl
+                                        x:Name="FooterPresenter"
+                                        Grid.Row="1"
+                                        Padding="20,0,20,20"
+                                        HorizontalAlignment="Right"
+                                        Content="{TemplateBinding Footer}"
+                                        Style="{StaticResource GlisseSlotStyle}" />
+
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Popup>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseModalStyle}" TargetType="controls:Modal" />
+
+</ResourceDictionary>

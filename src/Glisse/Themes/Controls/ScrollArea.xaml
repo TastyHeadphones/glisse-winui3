@@ -1,0 +1,53 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Glisse.Controls">
+
+    <Style x:Key="GlisseScrollAreaStyle" TargetType="controls:ScrollArea">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:ScrollArea">
+                    <Grid Background="Transparent">
+
+                        <ScrollViewer
+                            x:Name="PART_ScrollViewer"
+                            HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto"
+                            ZoomMode="Disabled">
+                            <ContentPresenter
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </ScrollViewer>
+
+                        <!-- The fades sit over the content, never over the bar:
+                             the bar is laid on top of this control by whoever
+                             uses it, so it stays crisp while what passes under
+                             it dissolves. Both are transparent at rest; the
+                             control ramps them in as the content scrolls. -->
+                        <Border
+                            x:Name="PART_TopFade"
+                            VerticalAlignment="Top"
+                            Background="{ThemeResource GlisseFadeTopBrush}"
+                            IsHitTestVisible="False"
+                            Opacity="0" />
+
+                        <Border
+                            x:Name="PART_BottomFade"
+                            VerticalAlignment="Bottom"
+                            Background="{ThemeResource GlisseFadeBottomBrush}"
+                            IsHitTestVisible="False"
+                            Opacity="0" />
+
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseScrollAreaStyle}" TargetType="controls:ScrollArea" />
+
+</ResourceDictionary>

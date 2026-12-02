@@ -1,0 +1,146 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse"
+    xmlns:controls="using:Glisse.Controls">
+
+    <!--
+        Every overlay follows the same shape: a Popup at the root of the
+        template, a grid inside it that the control sizes to the window, a scrim
+        across that grid, and the card over the scrim. Putting the Popup in the
+        template is what lets the control be declared inline in a page and still
+        float above everything, free of any ancestor's clipping.
+    -->
+    <Style x:Key="GlisseDialogStyle" TargetType="controls:Dialog">
+        <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
+        <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource GlisseFontSizeSmall}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource GlisseDialogCornerRadius}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Dialog">
+                    <Popup x:Name="PART_Popup">
+                        <Grid x:Name="PART_Root" Background="Transparent" TabFocusNavigation="Cycle">
+
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="TitleStates">
+                                    <VisualState x:Name="NoTitle">
+                                        <VisualState.Setters>
+                                            <Setter Target="TitlePresenter.Visibility" Value="Collapsed" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="WithTitle" />
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="DescriptionStates">
+                                    <VisualState x:Name="NoDescription">
+                                        <VisualState.Setters>
+                                            <Setter Target="DescriptionPresenter.Visibility" Value="Collapsed" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="WithDescription" />
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="ActionStates">
+                                    <VisualState x:Name="NoActions">
+                                        <VisualState.Setters>
+                                            <Setter Target="PART_Actions.Visibility" Value="Collapsed" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="WithActions" />
+                                </VisualStateGroup>
+                                <!-- A dialog opened over another darkens the page
+                                     further and frosts harder, so the one
+                                     underneath recedes. css:lg-scrim-over -->
+                                <VisualStateGroup x:Name="StackStates">
+                                    <VisualState x:Name="Alone" />
+                                    <VisualState x:Name="Stacked">
+                                        <VisualState.Setters>
+                                            <Setter Target="PART_Scrim.Opacity" Value="1" />
+                                            <Setter Target="ScrimOver.Opacity" Value="1" />
+                                            <Setter Target="PART_Material.BlurAmount" Value="30" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <Border x:Name="PART_Scrim" Background="{ThemeResource GlisseScrimBrush}">
+                                <!-- A second layer of the same scrim, off unless
+                                     this dialog is stacked over another. -->
+                                <Border
+                                    x:Name="ScrimOver"
+                                    Background="{ThemeResource GlisseScrimBrush}"
+                                    Opacity="0" />
+                            </Border>
+
+                            <Grid
+                                x:Name="PART_Card"
+                                Margin="{ThemeResource GlisseDialogInsetThickness}"
+                                MaxWidth="{ThemeResource GlisseDialogWidth}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+
+                                <glisse:GlassLayer
+                                    x:Name="PART_Material"
+                                    BlurAmount="{ThemeResource GlisseDialogBlur}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Saturation="{ThemeResource GlisseGlassSaturation}"
+                                    Tint="{ThemeResource GlisseGlassRegularColor}"
+                                    Variant="Regular" />
+
+                                <Border
+                                    BorderBrush="{ThemeResource GlisseRimBrush}"
+                                    BorderThickness="{ThemeResource GlisseRimThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    IsHitTestVisible="False"
+                                    Opacity="{ThemeResource GlisseRimShine}" />
+
+                                <StackPanel Padding="16,20,16,16">
+
+                                    <ContentControl
+                                        x:Name="TitlePresenter"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Content="{TemplateBinding Title}"
+                                        FontSize="{ThemeResource GlisseFontSizeSmall}"
+                                        FontWeight="Bold"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        Style="{StaticResource GlisseTextSlotStyle}" />
+
+                                    <ContentControl
+                                        x:Name="DescriptionPresenter"
+                                        Margin="4,8,4,0"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Content="{TemplateBinding Description}"
+                                        FontSize="{ThemeResource GlisseFontSizeSmall}"
+                                        Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                                        Style="{StaticResource GlisseTextSlotStyle}" />
+
+                                    <ContentPresenter
+                                        Margin="0,8,0,0"
+                                        Content="{TemplateBinding Content}"
+                                        ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+                                    <!-- Two actions sit side by side; three or
+                                         more stack. The control flips the
+                                         orientation, because it is the only
+                                         thing that knows how many there are. -->
+                                    <Grid
+                                        x:Name="PART_Actions"
+                                        Margin="0,16,0,0"
+                                        ColumnSpacing="8"
+                                        RowSpacing="8" />
+
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </Popup>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource GlisseDialogStyle}" TargetType="controls:Dialog" />
+
+</ResourceDictionary>
