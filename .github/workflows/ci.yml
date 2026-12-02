@@ -3,6 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+    # A v-prefixed tag is what cuts a release. Everything a release carries is
+    # built by the same jobs that run on main, so a tag publishes exactly the
+    # artifacts that were already being proven on every push.
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -67,7 +71,63 @@ jobs:
           --runtime ${{ matrix.rid }}
           --output publish/${{ matrix.rid }}
 
+      - name: Name the archive
+        id: archive
+        shell: pwsh
+        run: |
+          # A tag build is named after the tag, anything else after the commit,
+          # so a zip pulled off a branch run can never be mistaken for a release.
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $label = $env:GITHUB_REF_NAME -replace '^v', ''
+          } else {
+            $label = $env:GITHUB_SHA.Substring(0, 7)
+          }
+          "name=Glisse.Demo-$label-${{ matrix.rid }}.zip" >> $env:GITHUB_OUTPUT
+
+      # Glisse.Demo.exe cannot be shipped on its own: self-contained means the
+      # Windows App SDK, Win2D and the app's resources.pri all sit beside it, so
+      # the whole folder is the deliverable and the zip is what gets attached.
+      - name: Archive
+        shell: pwsh
+        run: >
+          Compress-Archive
+          -Path publish/${{ matrix.rid }}/*
+          -DestinationPath ${{ steps.archive.outputs.name }}
+
       - uses: actions/upload-artifact@v4
         with:
           name: Glisse.Demo-${{ matrix.rid }}
-          path: publish/${{ matrix.rid }}
+          path: ${{ steps.archive.outputs.name }}
+
+  release:
+    name: Release
+    needs: [build, demo]
+    if: startsWith(github.ref, 'refs/tags/v')
+    # Nothing here is built; the job only collects what the Windows jobs made.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Collect the artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: incoming
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          # A tag with a hyphen in it - v0.2.0-rc1, say - is a pre-release, so
+          # it does not become the repository's "latest" download.
+          args=(--title "$GITHUB_REF_NAME" --generate-notes --verify-tag)
+          case "$GITHUB_REF_NAME" in
+            *-*) args+=(--prerelease) ;;
+          esac
+
+          gh release create "$GITHUB_REF_NAME" "${args[@]}" \
+            incoming/Glisse.Demo-*/*.zip \
+            incoming/nuget/*.nupkg

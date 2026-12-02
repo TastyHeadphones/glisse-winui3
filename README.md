@@ -128,6 +128,23 @@ The sample is the test harness: a page per control group, every variant and
 state laid out over a backdrop with enough colour and edges in it to show what
 the material is actually doing.
 
+### Cutting a release
+
+Pushing a `v`-prefixed tag publishes a GitHub release:
+
+```
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The release carries the demo zipped for `win-x64` and `win-arm64`, and the
+library's `.nupkg`. The demo's `.exe` is not attached on its own and cannot be
+run on its own: self-contained means the Windows App SDK, Win2D and the app's
+`resources.pri` all sit beside it, so the folder is the deliverable. Unzip it
+anywhere and run `Glisse.Demo.exe` — no runtime install, no MSIX, nothing
+signed. A tag with a hyphen in it, such as `v0.2.0-rc1`, is published as a
+pre-release.
+
 ### Two build settings that are not optional
 
 `EnableMsixTooling` is set to `true` in **both** projects even though nothing
