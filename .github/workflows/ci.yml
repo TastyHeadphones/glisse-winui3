@@ -29,7 +29,13 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          global-json-file: global.json
+          # Deliberately not global-json-file. The action resolves that file's
+          # version literally against the releases index, so a patch-level
+          # version such as 8.0.0 - which the muxer accepts and rolls forward
+          # from - is not a real SDK and the step fails before anything builds.
+          # Install the band here and leave global.json to pick from what is
+          # installed, which is the job each one is actually good at.
+          dotnet-version: '8.0.x'
 
       - name: Restore
         run: dotnet restore Glisse.sln
@@ -59,7 +65,13 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          global-json-file: global.json
+          # Deliberately not global-json-file. The action resolves that file's
+          # version literally against the releases index, so a patch-level
+          # version such as 8.0.0 - which the muxer accepts and rolls forward
+          # from - is not a real SDK and the step fails before anything builds.
+          # Install the band here and leave global.json to pick from what is
+          # installed, which is the job each one is actually good at.
+          dotnet-version: '8.0.x'
 
       # The sample is unpackaged and carries its own copy of the Windows App
       # SDK, so what comes out of here is a folder anyone can run - no MSIX, no
