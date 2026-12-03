@@ -1,0 +1,124 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.ThemingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Local"
+            Title="One corner of the app, another colour"
+            Description="Every colour a control uses is a theme resource, looked up from where the control stands. Redefine one in a panel's resources and everything inside that panel takes the new value; the rest of the app is untouched.">
+            <StackPanel Orientation="Horizontal" Spacing="44">
+
+                <StackPanel Width="210" Spacing="16">
+                    <TextBlock
+                        FontSize="12"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="As it comes" />
+                    <glisse:Switch
+                        HorizontalAlignment="Left"
+                        AutomationProperties.Name="Default switch"
+                        IsOn="True" />
+                    <glisse:Slider AutomationProperties.Name="Default slider" Value="60" />
+                    <glisse:Checkbox Content="A checkbox" IsChecked="True" />
+                    <glisse:Button
+                        HorizontalAlignment="Left"
+                        Content="Continue"
+                        Variant="Filled" />
+                </StackPanel>
+
+                <StackPanel Width="210" Spacing="16">
+                    <StackPanel.Resources>
+                        <SolidColorBrush x:Key="GlisseFillBrush" Color="#FFFF2D55" />
+                        <SolidColorBrush x:Key="GlisseOnBrush" Color="#FFFF2D55" />
+                    </StackPanel.Resources>
+                    <TextBlock
+                        FontSize="12"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="With two tokens redefined" />
+                    <glisse:Switch
+                        HorizontalAlignment="Left"
+                        AutomationProperties.Name="Pink switch"
+                        IsOn="True" />
+                    <glisse:Slider AutomationProperties.Name="Pink slider" Value="60" />
+                    <glisse:Checkbox Content="A checkbox" IsChecked="True" />
+                    <glisse:Button
+                        HorizontalAlignment="Left"
+                        Content="Continue"
+                        Variant="Filled" />
+                </StackPanel>
+
+            </StackPanel>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Themes"
+            Title="Light and dark, side by side"
+            Description="Each token has a light value, a dark one and a high contrast one. RequestedTheme on any element switches everything under it, which is how each stage in this gallery suits its own picture.">
+            <StackPanel Orientation="Horizontal" Spacing="16">
+
+                <Border
+                    Width="250"
+                    Padding="20"
+                    Background="#FFF2F2F7"
+                    CornerRadius="24"
+                    RequestedTheme="Light">
+                    <StackPanel Spacing="16">
+                        <TextBlock
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource GlisseForegroundBrush}"
+                            Text="Light" />
+                        <glisse:SegmentedControl AutomationProperties.Name="Light segmented control" Value="one">
+                            <glisse:GlisseItem Label="One" Value="one" />
+                            <glisse:GlisseItem Label="Two" Value="two" />
+                        </glisse:SegmentedControl>
+                        <glisse:Slider AutomationProperties.Name="Light slider" Value="45" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <glisse:Button Content="Glass" />
+                            <glisse:Button Content="Filled" Variant="Filled" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    Width="250"
+                    Padding="20"
+                    Background="#FF151517"
+                    CornerRadius="24"
+                    RequestedTheme="Dark">
+                    <StackPanel Spacing="16">
+                        <TextBlock
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource GlisseForegroundBrush}"
+                            Text="Dark" />
+                        <glisse:SegmentedControl AutomationProperties.Name="Dark segmented control" Value="one">
+                            <glisse:GlisseItem Label="One" Value="one" />
+                            <glisse:GlisseItem Label="Two" Value="two" />
+                        </glisse:SegmentedControl>
+                        <glisse:Slider AutomationProperties.Name="Dark slider" Value="45" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <glisse:Button Content="Glass" />
+                            <glisse:Button Content="Filled" Variant="Filled" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </shell:ControlExample>
+
+        <!-- The tokens worth knowing by name. -->
+        <StackPanel Spacing="12">
+            <StackPanel Spacing="3">
+                <TextBlock Style="{StaticResource DemoExampleTitleStyle}" Text="The tokens worth knowing" />
+                <TextBlock Style="{StaticResource DemoExampleNoteStyle}" Text="All of them are in Themes/Tokens.xaml, each with a note saying which of the web library's CSS variables it stands for." />
+            </StackPanel>
+            <Border Padding="22,10,22,10" Style="{StaticResource DemoCardStyle}">
+                <StackPanel x:Name="Tokens" />
+            </Border>
+        </StackPanel>
+
+    </StackPanel>
+</UserControl>

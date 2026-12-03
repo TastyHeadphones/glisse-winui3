@@ -5,27 +5,44 @@
     xmlns:controls="using:Glisse.Controls">
 
     <Style x:Key="GlisseSliderStyle" TargetType="controls:Slider">
-        <Setter Property="Height" Value="22" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Height" Value="24" />
         <Setter Property="MinWidth" Value="120" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:Slider">
                     <Grid x:Name="PART_Track" Background="Transparent">
 
-                        <!-- The track: 4px of glass through the middle. -->
-                        <Grid Height="4" VerticalAlignment="Center">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_Track.Opacity" Value="0.35" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <!-- The rail: 6px through the middle. css:lg-rail over
+                             a little frost, so it holds on any backdrop. -->
+                        <Grid Height="6" VerticalAlignment="Center">
 
                             <glisse:GlassLayer
                                 BlurAmount="{ThemeResource GlisseBlur}"
-                                CornerRadius="2"
-                                Tint="{ThemeResource GlisseGlassColor}"
+                                CornerRadius="3"
+                                Tint="{ThemeResource GlisseGlassClearColor}"
                                 Variant="Control" />
 
                             <Border
-                                Background="{ThemeResource GlisseOffBrush}"
-                                CornerRadius="2"
+                                Background="{ThemeResource GlisseRailBrush}"
+                                CornerRadius="3"
                                 IsHitTestVisible="False" />
 
                             <Border
@@ -33,44 +50,43 @@
                                 Width="0"
                                 HorizontalAlignment="Left"
                                 Background="{ThemeResource GlisseFillBrush}"
-                                CornerRadius="2"
+                                CornerRadius="3"
                                 IsHitTestVisible="False" />
-
-                            <Border
-                                BorderBrush="{ThemeResource GlisseRimBrush}"
-                                BorderThickness="{ThemeResource GlisseRimThickness}"
-                                CornerRadius="2"
-                                IsHitTestVisible="False"
-                                Opacity="{ThemeResource GlisseRimShine}" />
 
                         </Grid>
 
-                        <!-- The thumb: a lens. Its zoom is above 1, so the
-                             track visibly magnifies where it sits. -->
+                        <!-- The thumb: a white capsule at rest, a bead of clear
+                             glass while held, with the rail and its fill
+                             showing through it. -->
                         <Grid
                             x:Name="PART_Thumb"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center"
                             IsHitTestVisible="False">
 
+                            <glisse:GlassShadow
+                                BlurRadius="4"
+                                CornerRadius="12"
+                                OffsetY="1"
+                                Color="{ThemeResource GlisseKnobShadowColor}" />
+
                             <glisse:GlassLayer
                                 x:Name="PART_ThumbMaterial"
                                 BlurAmount="1.5"
-                                CornerRadius="11"
+                                CornerRadius="12"
                                 Saturation="1.15"
-                                Tint="#F2FFFFFF"
-                                Variant="Clear"
-                                Zoom="{ThemeResource GlisseLensZoom}" />
+                                Tint="{ThemeResource GlisseKnobColor}"
+                                Variant="Clear" />
 
                             <Border
                                 Background="{ThemeResource GlisseLensShineBrush}"
-                                CornerRadius="11"
+                                CornerRadius="12"
                                 IsHitTestVisible="False" />
 
                             <Border
-                                BorderBrush="#33000000"
+                                BorderBrush="{ThemeResource GlisseKnobEdgeBrush}"
                                 BorderThickness="0.5"
-                                CornerRadius="11"
+                                CornerRadius="12"
                                 IsHitTestVisible="False" />
 
                         </Grid>

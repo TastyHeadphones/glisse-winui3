@@ -1,0 +1,117 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.ModalPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <Grid>
+        <StackPanel Spacing="32">
+
+            <shell:ControlExample
+                x:Name="Form"
+                Title="A task in a window of its own"
+                Description="A modal has a header, a body that scrolls and a footer. Its Size is passed down to every control inside that sets none of its own, so one property sizes the whole form.">
+                <glisse:Button
+                    Click="OnShowForm"
+                    Content="New event"
+                    Variant="Filled" />
+
+                <shell:ControlExample.Options>
+                    <StackPanel Spacing="14">
+                        <shell:OptionField Label="Size">
+                            <glisse:Select
+                                x:Name="SizePicker"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="Size"
+                                Size="Small"
+                                Value="Medium"
+                                ValueChanged="OnPicked">
+                                <glisse:GlisseItem Label="Small" Value="Small" />
+                                <glisse:GlisseItem Label="Medium" Value="Medium" />
+                                <glisse:GlisseItem Label="Large" Value="Large" />
+                            </glisse:Select>
+                        </shell:OptionField>
+                        <shell:OptionToggle
+                            x:Name="CloseOption"
+                            IsOn="True"
+                            Label="Close button"
+                            Toggled="OnToggled" />
+                        <shell:OptionToggle
+                            x:Name="DismissOption"
+                            IsOn="True"
+                            Label="Dismissible"
+                            Toggled="OnToggled" />
+                    </StackPanel>
+                </shell:ControlExample.Options>
+            </shell:ControlExample>
+
+            <shell:ControlExample
+                x:Name="Long"
+                Title="More than fits"
+                Description="When the body is taller than the window allows it scrolls between the header and the footer, which stay where they are. Action puts one control in the header.">
+                <glisse:Button Click="OnShowLong" Content="Read the terms" />
+            </shell:ControlExample>
+
+        </StackPanel>
+
+        <glisse:Modal x:Name="FormModal" Title="New event">
+            <glisse:Modal.Footer>
+                <StackPanel
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <glisse:Button Click="OnCloseForm" Content="Cancel" />
+                    <glisse:Button
+                        Click="OnCloseForm"
+                        Content="Add"
+                        Variant="Filled" />
+                </StackPanel>
+            </glisse:Modal.Footer>
+            <StackPanel Spacing="16">
+                <glisse:Input AutomationProperties.Name="Title" PlaceholderText="Title" />
+                <glisse:Select
+                    HorizontalAlignment="Left"
+                    AutomationProperties.Name="Calendar"
+                    Value="home">
+                    <glisse:GlisseItem Label="Home" Value="home" />
+                    <glisse:GlisseItem Label="Work" Value="work" />
+                    <glisse:GlisseItem Label="Family" Value="family" />
+                </glisse:Select>
+                <glisse:SegmentedControl
+                    HorizontalAlignment="Left"
+                    AutomationProperties.Name="Repeats"
+                    Value="never">
+                    <glisse:GlisseItem Label="Never" Value="never" />
+                    <glisse:GlisseItem Label="Weekly" Value="weekly" />
+                    <glisse:GlisseItem Label="Monthly" Value="monthly" />
+                </glisse:SegmentedControl>
+                <Grid>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource GlisseForegroundBrush}"
+                        Text="Guests" />
+                    <glisse:Stepper
+                        HorizontalAlignment="Right"
+                        AutomationProperties.Name="Guests"
+                        Maximum="12"
+                        Minimum="0"
+                        Value="2" />
+                </Grid>
+                <glisse:Checkbox Content="Remind me the day before" IsChecked="True" />
+            </StackPanel>
+        </glisse:Modal>
+
+        <glisse:Modal x:Name="LongModal" Title="Terms of use">
+            <glisse:Modal.Action>
+                <glisse:Button
+                    Click="OnCloseLong"
+                    Content="Done"
+                    Size="Small"
+                    Variant="Filled" />
+            </glisse:Modal.Action>
+            <StackPanel x:Name="Clauses" Spacing="14" />
+        </glisse:Modal>
+
+    </Grid>
+</UserControl>

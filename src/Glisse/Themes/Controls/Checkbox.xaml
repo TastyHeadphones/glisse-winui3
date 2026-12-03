@@ -5,11 +5,16 @@
     xmlns:controls="using:Glisse.Controls">
 
     <Style x:Key="GlisseCheckboxStyle" TargetType="controls:Checkbox">
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
         <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
         <Setter Property="FontSize" Value="{ThemeResource GlisseFontSizeMedium}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:Checkbox">
@@ -45,51 +50,52 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
 
-                        <Grid Width="16" Height="16" VerticalAlignment="Center">
+                        <!-- css:lg-checkbox: 20px, a 6px corner, the rail colour over a
+                             little frost and a hairline edge. Checked, the
+                             accent covers all of that. -->
+                        <Grid Width="20" Height="20" VerticalAlignment="Center">
 
                             <glisse:GlassLayer
                                 BlurAmount="{ThemeResource GlisseBlur}"
-                                CornerRadius="4.5"
-                                Tint="{ThemeResource GlisseGlassColor}"
+                                CornerRadius="6"
+                                Tint="{ThemeResource GlisseGlassClearColor}"
                                 Variant="Control" />
+
+                            <Border
+                                Background="{ThemeResource GlisseRailBrush}"
+                                BorderBrush="{ThemeResource GlisseEdgeBrush}"
+                                BorderThickness="0.5"
+                                CornerRadius="6"
+                                IsHitTestVisible="False" />
 
                             <Border
                                 x:Name="BoxFill"
                                 Background="{ThemeResource GlisseFillBrush}"
-                                CornerRadius="4.5"
+                                CornerRadius="6"
                                 IsHitTestVisible="False"
                                 Opacity="0" />
-
-                            <Border
-                                BorderBrush="{ThemeResource GlisseRimBrush}"
-                                BorderThickness="{ThemeResource GlisseRimThickness}"
-                                CornerRadius="4.5"
-                                IsHitTestVisible="False"
-                                Opacity="{ThemeResource GlisseRimShine}" />
 
                             <!-- The check. Drawn rather than set as a glyph so
                                  it keeps its weight at any scale factor. -->
                             <Path
                                 x:Name="CheckGlyph"
-                                Width="10"
-                                Height="10"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Data="M 0.5 5.2 L 3.6 8.2 L 9.4 1.6"
+                                Width="20"
+                                Height="20"
+                                Data="M 5.5 10.5 L 8.5 13.5 L 14.5 6.5"
                                 IsHitTestVisible="False"
                                 Opacity="0"
                                 Stroke="{ThemeResource GlisseOnFillBrush}"
                                 StrokeLineJoin="Round"
                                 StrokeStartLineCap="Round"
                                 StrokeEndLineCap="Round"
-                                StrokeThickness="1.9" />
+                                StrokeThickness="2.2" />
 
                             <Rectangle
                                 x:Name="DashGlyph"
                                 Width="9"
-                                Height="1.9"
-                                RadiusX="1"
-                                RadiusY="1"
+                                Height="2.2"
+                                RadiusX="1.1"
+                                RadiusY="1.1"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 Fill="{ThemeResource GlisseOnFillBrush}"

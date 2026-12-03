@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace Glisse.Controls;
 
@@ -35,6 +36,29 @@ public partial class MenuRowPanel : Control
         base.OnApplyTemplate();
         _rows = GetTemplateChild(RowsPartName) as Panel;
         Fill();
+    }
+
+    /// <summary>
+    /// Hands the keyboard to the card. No row is lit until an arrow is
+    /// pressed, as in a menu opened with the pointer on macOS.
+    /// </summary>
+    internal void TakeFocus()
+    {
+        Focus(FocusState.Programmatic);
+    }
+
+    /// <remarks>
+    /// Taken on the way down, before the scroller inside the card sees the
+    /// arrows and spends them on scrolling.
+    /// </remarks>
+    protected override void OnPreviewKeyDown(KeyRoutedEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+
+        if (!e.Handled && RowNavigation.MoveFocus(_rows, e.Key))
+        {
+            e.Handled = true;
+        }
     }
 
     private void Fill()
@@ -92,7 +116,7 @@ public partial class MenuRowPanel : Control
 }
 
 /// <summary>One action in a menu. Internal chrome.</summary>
-public partial class MenuRow : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
+public partial class MenuRow : Microsoft.UI.Xaml.Controls.Button
 {
     public MenuRow()
     {
@@ -147,7 +171,7 @@ public partial class MenuRow : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
         return new MenuRowAutomationPeer(this);
     }
 
-    private sealed partial class MenuRowAutomationPeer : FrameworkElementAutomationPeer
+    private sealed partial class MenuRowAutomationPeer : ButtonAutomationPeer
     {
         private readonly MenuRow _owner;
 

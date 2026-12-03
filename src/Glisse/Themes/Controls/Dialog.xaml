@@ -77,62 +77,72 @@
                                 Margin="{ThemeResource GlisseDialogInsetThickness}"
                                 MaxWidth="{ThemeResource GlisseDialogWidth}"
                                 HorizontalAlignment="Stretch"
-                                VerticalAlignment="Center"
-                                CornerRadius="{TemplateBinding CornerRadius}">
+                                VerticalAlignment="Center">
 
-                                <glisse:GlassLayer
-                                    x:Name="PART_Material"
-                                    BlurAmount="{ThemeResource GlisseDialogBlur}"
+                                <!-- Outside the clipped grid below: a shadow lives
+                                     wholly beyond the card's outline, which is
+                                     exactly what a rounded panel cuts away. -->
+                                <glisse:GlassShadow
+                                    x:Name="CardShadow"
                                     CornerRadius="{TemplateBinding CornerRadius}"
-                                    Saturation="{ThemeResource GlisseGlassSaturation}"
-                                    Tint="{ThemeResource GlisseGlassRegularColor}"
-                                    Variant="Regular" />
+                                    Color="{ThemeResource GlisseShadowColor}" />
 
-                                <Border
-                                    BorderBrush="{ThemeResource GlisseRimBrush}"
-                                    BorderThickness="{ThemeResource GlisseRimThickness}"
-                                    CornerRadius="{TemplateBinding CornerRadius}"
-                                    IsHitTestVisible="False"
-                                    Opacity="{ThemeResource GlisseRimShine}" />
+                                <Grid x:Name="CardClip" CornerRadius="{TemplateBinding CornerRadius}">
 
-                                <StackPanel Padding="16,20,16,16">
+                                    <glisse:GlassLayer
+                                        x:Name="PART_Material"
+                                        BlurAmount="{ThemeResource GlisseDialogBlur}"
+                                        CornerRadius="{TemplateBinding CornerRadius}"
+                                        Saturation="{ThemeResource GlisseGlassSaturation}"
+                                        Tint="{ThemeResource GlisseGlassRegularColor}"
+                                        Variant="Regular" />
 
-                                    <ContentControl
-                                        x:Name="TitlePresenter"
-                                        HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Center"
-                                        Content="{TemplateBinding Title}"
-                                        FontSize="{ThemeResource GlisseFontSizeSmall}"
-                                        FontWeight="Bold"
-                                        Foreground="{TemplateBinding Foreground}"
-                                        Style="{StaticResource GlisseTextSlotStyle}" />
+                                    <Border
+                                        BorderBrush="{ThemeResource GlissePaneRimBrush}"
+                                        BorderThickness="{ThemeResource GlisseRimThickness}"
+                                        CornerRadius="{TemplateBinding CornerRadius}"
+                                        IsHitTestVisible="False"
+                                        Opacity="{ThemeResource GlisseRimShine}" />
 
-                                    <ContentControl
-                                        x:Name="DescriptionPresenter"
-                                        Margin="4,8,4,0"
-                                        HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Center"
-                                        Content="{TemplateBinding Description}"
-                                        FontSize="{ThemeResource GlisseFontSizeSmall}"
-                                        Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
-                                        Style="{StaticResource GlisseTextSlotStyle}" />
+                                    <StackPanel Padding="16,20,16,16">
 
-                                    <ContentPresenter
-                                        Margin="0,8,0,0"
-                                        Content="{TemplateBinding Content}"
-                                        ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                        <ContentControl
+                                            x:Name="TitlePresenter"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            Content="{TemplateBinding Title}"
+                                            FontSize="{ThemeResource GlisseFontSizeSmall}"
+                                            FontWeight="Bold"
+                                            Foreground="{TemplateBinding Foreground}"
+                                            Style="{StaticResource GlisseTextSlotStyle}" />
 
-                                    <!-- Two actions sit side by side; three or
-                                         more stack. The control flips the
-                                         orientation, because it is the only
-                                         thing that knows how many there are. -->
-                                    <Grid
-                                        x:Name="PART_Actions"
-                                        Margin="0,16,0,0"
-                                        ColumnSpacing="8"
-                                        RowSpacing="8" />
+                                        <ContentControl
+                                            x:Name="DescriptionPresenter"
+                                            Margin="4,8,4,0"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            Content="{TemplateBinding Description}"
+                                            FontSize="{ThemeResource GlisseFontSizeSmall}"
+                                            Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                                            Style="{StaticResource GlisseTextSlotStyle}" />
 
-                                </StackPanel>
+                                        <ContentPresenter
+                                            Margin="0,8,0,0"
+                                            Content="{TemplateBinding Content}"
+                                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+                                        <!-- Two actions sit side by side; three or
+                                             more stack. The control flips the
+                                             orientation, because it is the only
+                                             thing that knows how many there are. -->
+                                        <Grid
+                                            x:Name="PART_Actions"
+                                            Margin="0,16,0,0"
+                                            ColumnSpacing="8"
+                                            RowSpacing="8" />
+
+                                    </StackPanel>
+                                </Grid>
                             </Grid>
                         </Grid>
                     </Popup>

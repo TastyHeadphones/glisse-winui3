@@ -165,6 +165,10 @@ public partial class Select : Control
                 Card = _rows,
                 Alignment = PopupAlignment.Start,
             };
+
+            // The list opens with the keyboard on the current choice, and the
+            // arrows move from there.
+            _popup.Opened += (_, _) => _rows.TakeFocus();
         }
 
         _rows!.MinWidth = ActualWidth;

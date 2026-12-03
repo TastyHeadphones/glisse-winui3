@@ -1,0 +1,80 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.InputPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="A line of text"
+            Description="A real text box under the glass, so the caret, selection, undo and the input method editor all behave as they do everywhere else in Windows.">
+            <StackPanel Width="300" Spacing="14">
+                <glisse:Input
+                    x:Name="Demo"
+                    AutomationProperties.Name="Your name"
+                    PlaceholderText="Your name"
+                    TextChanged="OnTextChanged" />
+                <TextBlock
+                    x:Name="Readout"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Text: (empty)" />
+            </StackPanel>
+
+            <shell:ControlExample.Options>
+                <StackPanel Spacing="14">
+                    <shell:OptionField Label="Size">
+                        <glisse:Select
+                            x:Name="SizePicker"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="Size"
+                            Size="Small"
+                            Value="Medium"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="Small" Value="Small" />
+                            <glisse:GlisseItem Label="Medium" Value="Medium" />
+                            <glisse:GlisseItem Label="Large" Value="Large" />
+                        </glisse:Select>
+                    </shell:OptionField>
+                    <shell:OptionToggle x:Name="IconOption" Label="Icon" Toggled="OnToggled" />
+                    <shell:OptionToggle x:Name="ClearableOption" Label="Clearable" Toggled="OnToggled" />
+                    <shell:OptionToggle x:Name="DisabledOption" Label="Disabled" Toggled="OnToggled" />
+                </StackPanel>
+            </shell:ControlExample.Options>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Slots"
+            Title="Something before, something after"
+            Description="Icon goes in front of the text. Trailing goes behind it and takes any element: a unit, a hint, a button.">
+            <StackPanel Width="300" Spacing="14">
+                <glisse:Input AutomationProperties.Name="Email" PlaceholderText="name@example.com">
+                    <glisse:Input.Icon>
+                        <FontIcon Glyph="&#xE715;" />
+                    </glisse:Input.Icon>
+                </glisse:Input>
+                <glisse:Input
+                    AutomationProperties.Name="Distance"
+                    PlaceholderText="Distance"
+                    Text="42">
+                    <glisse:Input.Trailing>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                            Text="km" />
+                    </glisse:Input.Trailing>
+                </glisse:Input>
+                <glisse:Input
+                    AutomationProperties.Name="Clearable"
+                    IsClearable="True"
+                    PlaceholderText="Clearable"
+                    Text="Press the cross to empty me" />
+            </StackPanel>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

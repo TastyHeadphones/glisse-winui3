@@ -1,0 +1,174 @@
+<UserControl
+    x:Class="Glisse.Demo.Shell.Wallpaper"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsHitTestVisible="False"
+    IsTabStop="False">
+
+    <!--
+        Glass is only glass against something worth bending. Each scene is
+        drawn on an 800 x 450 canvas and scaled to fill whatever it is put
+        behind, so the blur has gradients to smear and the rim has edges to
+        catch. They are drawn rather than photographed: the gallery ships no
+        picture it did not make.
+
+        Only the scene in use is built - the others stay unloaded until
+        someone asks for them.
+    -->
+    <Grid>
+
+        <Border
+            x:Name="PlainScene"
+            x:Load="False"
+            Background="{ThemeResource DemoStagePlainBrush}" />
+
+        <!-- Aurora: deep blue, with light drifting through it. -->
+        <Viewbox x:Name="AuroraScene" x:Load="False" Stretch="UniformToFill">
+            <Canvas Width="800" Height="450">
+                <Rectangle Width="800" Height="450">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0" Color="#FF0A1236" />
+                            <GradientStop Offset="0.5" Color="#FF1A2B72" />
+                            <GradientStop Offset="1" Color="#FF3B1656" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Ellipse Canvas.Left="-160" Canvas.Top="-200" Width="600" Height="600">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#F03C8CFF" />
+                            <GradientStop Offset="1" Color="#003C8CFF" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Canvas.Left="400" Canvas.Top="110" Width="560" Height="560">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#E6E8409C" />
+                            <GradientStop Offset="1" Color="#00E8409C" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Canvas.Left="220" Canvas.Top="-70" Width="400" Height="400">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#BF2FE0C8" />
+                            <GradientStop Offset="1" Color="#002FE0C8" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Canvas.Left="560" Canvas.Top="-150" Width="320" Height="320">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#A6FFC857" />
+                            <GradientStop Offset="1" Color="#00FFC857" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Path Data="M -20 330 C 160 240 300 380 480 290 S 760 200 830 260 L 830 300 C 760 240 640 330 480 330 S 160 290 -20 370 Z" Fill="#33FFFFFF" />
+                <Path Data="M -20 120 C 140 60 320 160 500 90 S 740 40 830 80 L 830 100 C 740 70 640 120 500 120 S 140 100 -20 150 Z" Fill="#1FFFFFFF" />
+                <Path Data="M -20 220 C 180 170 330 260 520 200 S 750 130 830 170 L 830 182 C 750 150 660 215 520 216 S 180 190 -20 238 Z" Fill="#26BFE0FF" />
+            </Canvas>
+        </Viewbox>
+
+        <!-- Dusk: a low sun going down behind dunes. -->
+        <Viewbox x:Name="DuskScene" x:Load="False" Stretch="UniformToFill">
+            <Canvas Width="800" Height="450">
+                <Rectangle Width="800" Height="450">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="#FF291054" />
+                            <GradientStop Offset="0.42" Color="#FF8A2F6C" />
+                            <GradientStop Offset="0.68" Color="#FFE5664B" />
+                            <GradientStop Offset="1" Color="#FFFFB56D" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Ellipse Canvas.Left="360" Canvas.Top="60" Width="440" Height="440">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#CCFFE3A0" />
+                            <GradientStop Offset="1" Color="#00FFB36B" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Canvas.Left="505" Canvas.Top="205" Width="150" Height="150" Fill="#FFFFF2C4" />
+                <Path Data="M 0 300 C 150 250 300 290 420 270 S 680 230 800 280 L 800 450 L 0 450 Z" Fill="#F06C2B60" />
+                <Path Data="M 0 350 C 120 310 260 360 400 330 S 660 300 800 340 L 800 450 L 0 450 Z" Fill="#FF471A52" />
+                <Path Data="M 0 400 C 180 370 320 420 500 390 S 720 380 800 400 L 800 450 L 0 450 Z" Fill="#FF2A0F3B" />
+                <Path Data="M 0 60 C 160 40 280 80 420 56 S 660 30 800 52 L 800 62 C 660 44 560 76 420 70 S 160 56 0 76 Z" Fill="#24FFFFFF" />
+            </Canvas>
+        </Viewbox>
+
+        <!-- Lagoon: water in layers, lit from above. -->
+        <Viewbox x:Name="LagoonScene" x:Load="False" Stretch="UniformToFill">
+            <Canvas Width="800" Height="450">
+                <Rectangle Width="800" Height="450">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.4,1">
+                            <GradientStop Offset="0" Color="#FF052845" />
+                            <GradientStop Offset="0.5" Color="#FF0A5878" />
+                            <GradientStop Offset="1" Color="#FF099090" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Ellipse Canvas.Left="-120" Canvas.Top="-170" Width="540" Height="540">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#A648E0FF" />
+                            <GradientStop Offset="1" Color="#0048E0FF" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Canvas.Left="460" Canvas.Top="200" Width="480" Height="480">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#9934F0C0" />
+                            <GradientStop Offset="1" Color="#0034F0C0" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Path Data="M 0 240 C 100 210 200 270 300 240 S 500 210 600 240 S 760 270 800 240 L 800 450 L 0 450 Z" Fill="#2EFFFFFF" />
+                <Path Data="M 0 305 C 120 275 220 335 340 305 S 540 275 660 305 S 780 325 800 305 L 800 450 L 0 450 Z" Fill="#33BFF7FF" />
+                <Path Data="M 0 370 C 140 345 260 395 400 370 S 640 345 800 372 L 800 450 L 0 450 Z" Fill="#40E0FFFF" />
+                <Ellipse Canvas.Left="120" Canvas.Top="90" Width="22" Height="22" Fill="#40FFFFFF" />
+                <Ellipse Canvas.Left="170" Canvas.Top="150" Width="10" Height="10" Fill="#4DFFFFFF" />
+                <Ellipse Canvas.Left="610" Canvas.Top="70" Width="16" Height="16" Fill="#33FFFFFF" />
+                <Ellipse Canvas.Left="680" Canvas.Top="150" Width="30" Height="30" Fill="#26FFFFFF" />
+                <Ellipse Canvas.Left="430" Canvas.Top="120" Width="8" Height="8" Fill="#59FFFFFF" />
+            </Canvas>
+        </Viewbox>
+
+        <!-- Meadow: the light one. Pale hills under a morning sky. -->
+        <Viewbox x:Name="MeadowScene" x:Load="False" Stretch="UniformToFill">
+            <Canvas Width="800" Height="450">
+                <Rectangle Width="800" Height="450">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="#FFB5DDFF" />
+                            <GradientStop Offset="0.6" Color="#FFE6F4FF" />
+                            <GradientStop Offset="1" Color="#FFFFF4DC" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Ellipse Canvas.Left="470" Canvas.Top="-40" Width="320" Height="320">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#FFFFFFFF" />
+                            <GradientStop Offset="0.3" Color="#CCFFF3B0" />
+                            <GradientStop Offset="1" Color="#00FFF3B0" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Canvas.Left="90" Canvas.Top="70" Width="190" Height="46" Fill="#CCFFFFFF" />
+                <Ellipse Canvas.Left="150" Canvas.Top="52" Width="130" Height="50" Fill="#E6FFFFFF" />
+                <Ellipse Canvas.Left="330" Canvas.Top="140" Width="150" Height="34" Fill="#B3FFFFFF" />
+                <Path Data="M 0 300 C 160 240 300 300 440 260 S 700 230 800 270 L 800 450 L 0 450 Z" Fill="#FFB9E4AA" />
+                <Path Data="M 0 345 C 140 300 300 360 460 320 S 700 300 800 335 L 800 450 L 0 450 Z" Fill="#FF92D28D" />
+                <Path Data="M 0 395 C 200 360 340 420 520 385 S 730 375 800 395 L 800 450 L 0 450 Z" Fill="#FF6FBD7A" />
+            </Canvas>
+        </Viewbox>
+
+    </Grid>
+</UserControl>

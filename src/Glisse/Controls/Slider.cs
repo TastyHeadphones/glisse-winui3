@@ -20,7 +20,9 @@ public partial class Slider : Control
     private const string ThumbPartName = "PART_Thumb";
     private const string ThumbMaterialPartName = "PART_ThumbMaterial";
 
-    private const double ThumbDiameter = 22;
+    /// <summary>The thumb is a capsule: css:lg-slider-thumb, 60 x 40 at 0.6.</summary>
+    private const double ThumbWidth = 36;
+    private const double ThumbHeight = 24;
 
     private FrameworkElement? _track;
     private FrameworkElement? _fill;
@@ -33,6 +35,8 @@ public partial class Slider : Control
         DefaultStyleKey = typeof(Slider);
         IsTabStop = true;
         SizeChanged += (_, _) => Reposition(animate: false);
+        IsEnabledChanged += (_, _) =>
+            VisualStateManager.GoToState(this, IsEnabled ? "Normal" : "Disabled", true);
     }
 
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
@@ -149,15 +153,16 @@ public partial class Slider : Control
 
         if (_thumb is not null)
         {
-            _thumb.Width = ThumbDiameter;
-            _thumb.Height = ThumbDiameter;
+            _thumb.Width = ThumbWidth;
+            _thumb.Height = ThumbHeight;
             ElementCompositionPreview.SetIsTranslationEnabled(_thumb, true);
         }
 
+        VisualStateManager.GoToState(this, IsEnabled ? "Normal" : "Disabled", false);
         Reposition(animate: false);
     }
 
-    private double Travel => Math.Max(0d, (_track?.ActualWidth ?? 0d) - ThumbDiameter);
+    private double Travel => Math.Max(0d, (_track?.ActualWidth ?? 0d) - ThumbWidth);
 
     private void Reposition(bool animate)
     {
@@ -173,7 +178,7 @@ public partial class Slider : Control
             // The fill stops at the thumb's centre, not its leading edge, so
             // the filled portion reads as the value rather than the value plus
             // half a thumb.
-            _fill.Width = offset + (ThumbDiameter / 2d);
+            _fill.Width = offset + (ThumbWidth / 2d);
         }
 
         var visual = ElementCompositionPreview.GetElementVisual(_thumb);
@@ -199,7 +204,7 @@ public partial class Slider : Control
         }
 
         var visual = ElementCompositionPreview.GetElementVisual(_thumb);
-        visual.CenterPoint = new Vector3((float)(ThumbDiameter / 2), (float)(ThumbDiameter / 2), 0f);
+        visual.CenterPoint = new Vector3((float)(ThumbWidth / 2), (float)(ThumbHeight / 2), 0f);
 
         var scale = held ? new Vector3(1.18f, 1.18f, 1f) : Vector3.One;
 
@@ -216,8 +221,12 @@ public partial class Slider : Control
 
         if (_thumbMaterial is not null)
         {
-            var lens = ThemeTokens.Double(this, "GlisseLensZoom", 1.45d);
-            _thumbMaterial.Zoom = held ? lens * 1.25d : lens;
+            // A white knob at rest, a bead of clear glass while it is being
+            // dragged, with the rail and its fill showing through.
+            _thumbMaterial.Tint = ThemeTokens.Color(
+                this,
+                held ? "GlisseKnobHeldColor" : "GlisseKnobColor",
+                Microsoft.UI.Colors.White);
         }
     }
 
@@ -228,7 +237,7 @@ public partial class Slider : Control
             return;
         }
 
-        var x = args.GetCurrentPoint(_track).Position.X - (ThumbDiameter / 2d);
+        var x = args.GetCurrentPoint(_track).Position.X - (ThumbWidth / 2d);
         var fraction = Math.Clamp(x / Travel, 0d, 1d);
         Value = Coerce(Minimum + (fraction * (Maximum - Minimum)));
     }

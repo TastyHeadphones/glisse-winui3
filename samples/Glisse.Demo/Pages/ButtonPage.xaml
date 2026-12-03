@@ -1,0 +1,143 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.ButtonPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="A button"
+            Description="Glass by default, and filled for the one action a view is for. Press and hold it: the capsule stretches toward the pointer and springs back when it is let go.">
+            <StackPanel Spacing="14">
+                <glisse:Button
+                    x:Name="Demo"
+                    HorizontalAlignment="Center"
+                    Click="OnDemoClick"
+                    Content="Continue" />
+                <TextBlock
+                    x:Name="Count"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Not pressed yet" />
+            </StackPanel>
+
+            <shell:ControlExample.Options>
+                <StackPanel Spacing="14">
+                    <shell:OptionField Label="Variant">
+                        <glisse:SegmentedControl
+                            x:Name="VariantPicker"
+                            HorizontalAlignment="Left"
+                            AutomationProperties.Name="Variant"
+                            Size="Small"
+                            Value="Glass"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="Glass" Value="Glass" />
+                            <glisse:GlisseItem Label="Filled" Value="Filled" />
+                        </glisse:SegmentedControl>
+                    </shell:OptionField>
+                    <shell:OptionField Label="Size">
+                        <glisse:Select
+                            x:Name="SizePicker"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="Size"
+                            Size="Small"
+                            Value="Medium"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="Small" Value="Small" />
+                            <glisse:GlisseItem Label="Medium" Value="Medium" />
+                            <glisse:GlisseItem Label="Large" Value="Large" />
+                        </glisse:Select>
+                    </shell:OptionField>
+                    <shell:OptionToggle x:Name="IconOption" Label="Icon" Toggled="OnToggled" />
+                    <shell:OptionToggle x:Name="DestructiveOption" Label="Destructive" Toggled="OnToggled" />
+                    <shell:OptionToggle x:Name="LoadingOption" Label="Loading" Toggled="OnToggled" />
+                    <shell:OptionToggle x:Name="DisabledOption" Label="Disabled" Toggled="OnToggled" />
+                </StackPanel>
+            </shell:ControlExample.Options>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="WithIcons"
+            Title="With an icon"
+            Description="An icon sits before the label. A button with an icon and no label squares up into a circle - and needs a name, because there is no text for a screen reader to read.">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <glisse:Button Content="Share">
+                    <glisse:Button.Icon>
+                        <FontIcon Glyph="&#xE72D;" />
+                    </glisse:Button.Icon>
+                </glisse:Button>
+                <glisse:Button Content="New message" Variant="Filled">
+                    <glisse:Button.Icon>
+                        <FontIcon Glyph="&#xE70F;" />
+                    </glisse:Button.Icon>
+                </glisse:Button>
+                <glisse:Button AutomationProperties.Name="Add">
+                    <glisse:Button.Icon>
+                        <FontIcon Glyph="&#xE710;" />
+                    </glisse:Button.Icon>
+                </glisse:Button>
+                <glisse:Button AutomationProperties.Name="Send" Variant="Filled">
+                    <glisse:Button.Icon>
+                        <FontIcon Glyph="&#xE724;" />
+                    </glisse:Button.Icon>
+                </glisse:Button>
+                <glisse:Button
+                    Content="Delete"
+                    IsDestructive="True"
+                    Variant="Filled">
+                    <glisse:Button.Icon>
+                        <FontIcon Glyph="&#xE74D;" />
+                    </glisse:Button.Icon>
+                </glisse:Button>
+            </StackPanel>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Sizes"
+            Title="Sizes and tints"
+            Description="Three heights - 28, 32 and 40 px - shared with every other control that has a size. Tint is a filled button's fill, or a glass button's label.">
+            <StackPanel Spacing="18">
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="12">
+                    <glisse:Button
+                        VerticalAlignment="Center"
+                        Content="Small"
+                        Size="Small" />
+                    <glisse:Button
+                        VerticalAlignment="Center"
+                        Content="Medium"
+                        Size="Medium" />
+                    <glisse:Button
+                        VerticalAlignment="Center"
+                        Content="Large"
+                        Size="Large" />
+                </StackPanel>
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="12">
+                    <glisse:Button
+                        Content="Accept"
+                        Tint="#FF34C759"
+                        Variant="Filled" />
+                    <glisse:Button
+                        Content="Snooze"
+                        Tint="#FFFF9500"
+                        Variant="Filled" />
+                    <glisse:Button
+                        Content="Upgrade"
+                        Tint="#FFAF52DE"
+                        Variant="Filled" />
+                    <glisse:Button Content="Learn more" Tint="#FF64D2FF" />
+                </StackPanel>
+            </StackPanel>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

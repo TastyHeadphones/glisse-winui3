@@ -1,0 +1,14 @@
+<UserControl
+    x:Class="Glisse.Demo.Shell.OptionField"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    HorizontalAlignment="Stretch"
+    IsTabStop="False">
+
+    <!-- One option beside a stage: what it is, then the control that sets it. -->
+    <StackPanel Spacing="6">
+        <TextBlock x:Name="LabelText" Style="{StaticResource DemoCaptionStyle}" />
+        <ContentPresenter x:Name="FieldHost" HorizontalAlignment="Stretch" />
+    </StackPanel>
+
+</UserControl>

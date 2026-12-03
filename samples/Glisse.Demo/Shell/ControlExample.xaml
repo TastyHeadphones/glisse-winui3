@@ -1,0 +1,176 @@
+<UserControl
+    x:Class="Glisse.Demo.Shell.ControlExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:material="using:Glisse"
+    xmlns:shell="using:Glisse.Demo.Shell"
+    IsTabStop="False">
+
+    <StackPanel Spacing="12">
+
+        <StackPanel x:Name="Heading" Spacing="3">
+            <TextBlock x:Name="TitleText" Style="{StaticResource DemoExampleTitleStyle}" />
+            <TextBlock x:Name="NoteText" Style="{StaticResource DemoExampleNoteStyle}" />
+        </StackPanel>
+
+        <Border Padding="6" Style="{StaticResource DemoCardStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!--
+                    The stage. The control is live, and it stands over a
+                    picture, because a flat fill would leave the glass with
+                    nothing to frost. The picture is also marked as the thing
+                    a lens on this stage magnifies.
+                -->
+                <Grid x:Name="Stage" MinHeight="220" CornerRadius="15">
+
+                    <shell:Wallpaper x:Name="Scenery" material:GlassBackdrop.IsSource="True" />
+
+                    <!-- The theme is forced to suit the picture: light text
+                         over a dark scene, whatever the app is set to. -->
+                    <Grid x:Name="StageHost">
+                        <ContentPresenter
+                            x:Name="ExampleHost"
+                            Margin="28,32,28,48"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontFamily="{ThemeResource GlisseFontFamily}"
+                            FontSize="14"
+                            Foreground="{ThemeResource GlisseForegroundBrush}" />
+                    </Grid>
+
+                    <StackPanel
+                        x:Name="Swatches"
+                        Margin="12"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Orientation="Horizontal"
+                        Spacing="6" />
+
+                </Grid>
+
+                <!-- The inspector: a quiet grey well, so the white glass of
+                     the fields inside it has something to stand against. -->
+                <Grid
+                    x:Name="OptionsPane"
+                    Grid.Column="1"
+                    Width="252"
+                    Margin="6,0,0,0"
+                    Padding="16,14,16,16"
+                    Background="{ThemeResource DemoOptionsBrush}"
+                    CornerRadius="15"
+                    Visibility="Collapsed">
+                    <ContentPresenter
+                        x:Name="OptionsHost"
+                        VerticalAlignment="Top"
+                        FontFamily="{ThemeResource GlisseFontFamily}"
+                        Foreground="{ThemeResource GlisseForegroundBrush}" />
+                </Grid>
+
+                <Grid
+                    x:Name="SourcePane"
+                    Grid.Row="2"
+                    Grid.ColumnSpan="2"
+                    Margin="0,6,0,0"
+                    Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Button
+                        x:Name="SourceToggle"
+                        AutomationProperties.Name="Source code"
+                        Click="OnToggleSource"
+                        Style="{StaticResource DemoPlainButtonStyle}">
+                        <Grid>
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                                Text="Source code" />
+                            <FontIcon
+                                x:Name="SourceChevron"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                FontSize="10"
+                                Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                                Glyph="&#xE70D;" />
+                        </Grid>
+                    </Button>
+
+                    <Grid
+                        x:Name="SourceBody"
+                        Grid.Row="1"
+                        Margin="0,4,0,0"
+                        Background="{ThemeResource DemoCodeBackgroundBrush}"
+                        CornerRadius="14"
+                        Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel
+                            Margin="10,10,10,0"
+                            HorizontalAlignment="Right"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <glisse:SegmentedControl
+                                x:Name="LanguagePicker"
+                                AutomationProperties.Name="Language"
+                                Size="Small"
+                                Value="xaml"
+                                Visibility="Collapsed">
+                                <glisse:GlisseItem Label="XAML" Value="xaml" />
+                                <glisse:GlisseItem Label="C#" Value="csharp" />
+                            </glisse:SegmentedControl>
+                            <glisse:Button
+                                x:Name="CopyButton"
+                                AutomationProperties.Name="Copy code"
+                                Click="OnCopy"
+                                Size="Small"
+                                ToolTipService.ToolTip="Copy">
+                                <glisse:Button.Icon>
+                                    <FontIcon
+                                        x:Name="CopyGlyph"
+                                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                        FontSize="13"
+                                        Glyph="&#xE8C8;" />
+                                </glisse:Button.Icon>
+                            </glisse:Button>
+                        </StackPanel>
+
+                        <ScrollViewer
+                            Grid.Row="1"
+                            Padding="18,6,18,18"
+                            HorizontalScrollBarVisibility="Auto"
+                            HorizontalScrollMode="Auto"
+                            VerticalScrollBarVisibility="Disabled"
+                            VerticalScrollMode="Disabled">
+                            <TextBlock
+                                x:Name="CodeText"
+                                FontFamily="{StaticResource DemoCodeFontFamily}"
+                                FontSize="12.5"
+                                Foreground="{ThemeResource GlisseForegroundBrush}"
+                                IsTextSelectionEnabled="True"
+                                LineHeight="19" />
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+
+            </Grid>
+        </Border>
+
+    </StackPanel>
+</UserControl>

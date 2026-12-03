@@ -1,0 +1,72 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.SwitchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="A switch"
+            Description="Press it, or give it focus and press Space. At rest the knob is white; hold the press and it swells into clear glass, with the colour of the track showing through.">
+            <StackPanel Spacing="14">
+                <glisse:Switch
+                    x:Name="Demo"
+                    HorizontalAlignment="Center"
+                    AutomationProperties.Name="Example switch"
+                    IsOn="True"
+                    Toggled="OnSwitched" />
+                <TextBlock
+                    x:Name="Readout"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="IsOn: True" />
+            </StackPanel>
+
+            <shell:ControlExample.Options>
+                <StackPanel Spacing="14">
+                    <shell:OptionToggle x:Name="DisabledOption" Label="Disabled" Toggled="OnToggled" />
+                </StackPanel>
+            </shell:ControlExample.Options>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Rows"
+            Title="In a list of settings"
+            Description="A switch has no label of its own. Put the words beside it, and give it the same words as its automation name so a screen reader says what it turns on.">
+            <StackPanel Width="320" Spacing="18">
+                <Grid>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Wi-Fi" />
+                    <glisse:Switch
+                        HorizontalAlignment="Right"
+                        AutomationProperties.Name="Wi-Fi"
+                        IsOn="True" />
+                </Grid>
+                <Grid>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Bluetooth" />
+                    <glisse:Switch HorizontalAlignment="Right" AutomationProperties.Name="Bluetooth" />
+                </Grid>
+                <Grid>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Aeroplane mode" />
+                    <glisse:Switch
+                        HorizontalAlignment="Right"
+                        AutomationProperties.Name="Aeroplane mode"
+                        IsEnabled="False" />
+                </Grid>
+            </StackPanel>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

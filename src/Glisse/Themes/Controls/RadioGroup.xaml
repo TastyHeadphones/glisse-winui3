@@ -5,6 +5,7 @@
     xmlns:controls="using:Glisse.Controls">
 
     <Style x:Key="GlisseRadioOptionStyle" TargetType="controls:RadioOption">
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
         <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
@@ -12,6 +13,10 @@
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:RadioOption">
@@ -52,39 +57,40 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
 
-                        <Grid Width="16" Height="16" VerticalAlignment="Center">
+                        <!-- css:lg-radio: the checkbox, round. -->
+                        <Grid Width="20" Height="20" VerticalAlignment="Center">
 
                             <glisse:GlassLayer
                                 BlurAmount="{ThemeResource GlisseBlur}"
-                                CornerRadius="8"
-                                Tint="{ThemeResource GlisseGlassColor}"
+                                CornerRadius="10"
+                                Tint="{ThemeResource GlisseGlassClearColor}"
                                 Variant="Control" />
 
                             <Border
+                                Background="{ThemeResource GlisseRailBrush}"
+                                BorderBrush="{ThemeResource GlisseEdgeBrush}"
+                                BorderThickness="0.5"
+                                CornerRadius="10"
+                                IsHitTestVisible="False" />
+
+                            <Border
                                 x:Name="Hover"
-                                Background="{ThemeResource GlisseHoverOverlayBrush}"
-                                CornerRadius="8"
+                                Background="{ThemeResource GlisseRailBrush}"
+                                CornerRadius="10"
                                 IsHitTestVisible="False"
                                 Opacity="0" />
 
                             <Border
                                 x:Name="Fill"
                                 Background="{ThemeResource GlisseFillBrush}"
-                                CornerRadius="8"
+                                CornerRadius="10"
                                 IsHitTestVisible="False"
                                 Opacity="0" />
 
-                            <Border
-                                BorderBrush="{ThemeResource GlisseRimBrush}"
-                                BorderThickness="{ThemeResource GlisseRimThickness}"
-                                CornerRadius="8"
-                                IsHitTestVisible="False"
-                                Opacity="{ThemeResource GlisseRimShine}" />
-
                             <Ellipse
                                 x:Name="Dot"
-                                Width="6"
-                                Height="6"
+                                Width="7"
+                                Height="7"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 Fill="{ThemeResource GlisseOnFillBrush}"
@@ -117,7 +123,7 @@
                 <ControlTemplate TargetType="controls:RadioGroup">
                     <!-- Options are generated into this panel; its orientation
                          and spacing follow the Orientation property. -->
-                    <StackPanel x:Name="PART_Items" Spacing="8" />
+                    <StackPanel x:Name="PART_Items" Spacing="10" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

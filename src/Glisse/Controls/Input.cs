@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace Glisse.Controls;
 
@@ -12,6 +13,21 @@ public partial class Input : Control
     private const string TextBoxPartName = "PART_TextBox";
     private const string ClearButtonPartName = "PART_ClearButton";
     private const string IconPresenterPartName = "PART_IconPresenter";
+    private const string LayoutRootPartName = "LayoutRoot";
+
+    // The inner TextBox's own brush keys, and the token each is painted from.
+    private static readonly (string Key, string Token)[] TextBrushes =
+    [
+        ("TextControlForeground", "GlisseForegroundBrush"),
+        ("TextControlForegroundPointerOver", "GlisseForegroundBrush"),
+        ("TextControlForegroundFocused", "GlisseForegroundBrush"),
+        ("TextControlForegroundDisabled", "GlisseDisabledForegroundBrush"),
+        ("TextControlPlaceholderForeground", "GlissePlaceholderBrush"),
+        ("TextControlPlaceholderForegroundPointerOver", "GlissePlaceholderBrush"),
+        ("TextControlPlaceholderForegroundFocused", "GlissePlaceholderBrush"),
+        ("TextControlPlaceholderForegroundDisabled", "GlisseDisabledForegroundBrush"),
+        ("TextControlSelectionHighlightColor", "GlisseFillBrush"),
+    ];
 
     private TextBox? _textBox;
     private Microsoft.UI.Xaml.Controls.Primitives.ButtonBase? _clearButton;
@@ -20,7 +36,12 @@ public partial class Input : Control
     public Input()
     {
         DefaultStyleKey = typeof(Input);
-        Loaded += (_, _) => ApplyMetrics();
+        Loaded += (_, _) =>
+        {
+            ApplyMetrics();
+            ApplyTextBrushes();
+        };
+        ActualThemeChanged += (_, _) => ApplyTextBrushes();
     }
 
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
@@ -137,6 +158,7 @@ public partial class Input : Control
             _textBox.TextChanged -= OnTextBoxTextChanged;
             _textBox.GotFocus -= OnTextBoxFocusChanged;
             _textBox.LostFocus -= OnTextBoxFocusChanged;
+            _textBox.Loaded -= OnTextBoxLoaded;
         }
 
         if (_clearButton is not null)
@@ -153,6 +175,8 @@ public partial class Input : Control
             _textBox.TextChanged += OnTextBoxTextChanged;
             _textBox.GotFocus += OnTextBoxFocusChanged;
             _textBox.LostFocus += OnTextBoxFocusChanged;
+            _textBox.Loaded += OnTextBoxLoaded;
+            RetireBuiltInClearButton();
         }
 
         if (_clearButton is not null)
@@ -161,7 +185,83 @@ public partial class Input : Control
         }
 
         ApplyMetrics();
+        ApplyTextBrushes();
         UpdateChrome();
+    }
+
+    /// <summary>
+    /// Paints the text box's brushes from the tokens of the theme the field is
+    /// shown in.
+    /// </summary>
+    /// <remarks>
+    /// The text box looks its colours up by key, and the template answers
+    /// those keys with brushes of this field's own. Changing a brush's colour
+    /// reaches every place the text box already holds it, which replacing the
+    /// brush would not.
+    /// </remarks>
+    private void ApplyTextBrushes()
+    {
+        if (GetTemplateChild(LayoutRootPartName) is not FrameworkElement root)
+        {
+            return;
+        }
+
+        foreach (var (key, token) in TextBrushes)
+        {
+            if (root.Resources.TryGetValue(key, out var held)
+                && held is SolidColorBrush target
+                && ThemeTokens.Brush(this, token) is SolidColorBrush source)
+            {
+                target.Color = source.Color;
+                target.Opacity = source.Opacity;
+            }
+        }
+    }
+
+    private void OnTextBoxLoaded(object sender, RoutedEventArgs args)
+    {
+        RetireBuiltInClearButton();
+    }
+
+    /// <summary>
+    /// Takes away the clear button the text box brings with it.
+    /// </summary>
+    /// <remarks>
+    /// The platform's text box shows a button of its own while it is focused
+    /// and holds text, and offers no property to say otherwise. The field has
+    /// its own clear button, in its own place and style, so the built-in one
+    /// is given no room and no way to be pressed. Its visibility is left
+    /// alone: the text box's own states go on setting that.
+    /// </remarks>
+    private void RetireBuiltInClearButton()
+    {
+        if (_textBox is null)
+        {
+            return;
+        }
+
+        var builtIn = VisualTreeWalk
+            .Descendants(_textBox)
+            .OfType<Microsoft.UI.Xaml.Controls.Button>()
+            .FirstOrDefault(button => button.Name == "DeleteButton");
+
+        if (builtIn is not null)
+        {
+            builtIn.Width = 0;
+            builtIn.MinWidth = 0;
+            builtIn.Opacity = 0;
+            builtIn.IsHitTestVisible = false;
+        }
+    }
+
+    /// <summary>Puts the caret after the last character.</summary>
+    internal void CaretToEnd()
+    {
+        if (_textBox is not null)
+        {
+            _textBox.SelectionStart = _textBox.Text.Length;
+            _textBox.SelectionLength = 0;
+        }
     }
 
     private void ApplyMetrics()

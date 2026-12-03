@@ -19,22 +19,106 @@ internal static class ThemeTokens
 {
     /// <summary>
     /// Walks from <paramref name="origin"/> up through every ancestor's
-    /// Resources, then the application's, looking for <paramref name="key"/>.
+    /// Resources, then the application's, looking for <paramref name="key"/>
+    /// in the theme <paramref name="origin"/> is actually drawn in.
     /// </summary>
+    /// <remarks>
+    /// <c>ResourceDictionary.TryGetValue</c> answers a themed key in the
+    /// application's theme, whatever the element asking is showing. An element
+    /// under <c>RequestedTheme="Dark"</c> in a light app would be handed the
+    /// light colour - dark ink on a dark surface. So the theme dictionary is
+    /// chosen here, by name, from the element's own
+    /// <see cref="FrameworkElement.ActualTheme"/>, and only what is not themed
+    /// at all is left to the dictionary's own lookup.
+    /// </remarks>
     internal static bool TryFind(FrameworkElement? origin, string key, out object? value)
     {
-        for (var node = origin; node is not null; node = VisualTreeHelper.GetParent(node) as FrameworkElement)
+        var theme = ThemeKey(origin);
+
+        for (var node = origin; node is not null; node = Up(node))
         {
-            if (node.Resources is not null && node.Resources.TryGetValue(key, out value))
+            if (node.Resources is { } local && Lookup(local, key, theme, out value))
             {
                 return true;
             }
         }
 
         var appResources = Application.Current?.Resources;
-        if (appResources is not null && appResources.TryGetValue(key, out value))
+        if (appResources is not null && Lookup(appResources, key, theme, out value))
         {
             return true;
+        }
+
+        value = null;
+        return false;
+    }
+
+    /// <summary>
+    /// The parent in the visual tree, or - at the root of a popup, which has
+    /// none - the logical parent, so an override set above a popup's owner
+    /// still reaches what the popup shows.
+    /// </summary>
+    private static FrameworkElement? Up(FrameworkElement node)
+    {
+        return (VisualTreeHelper.GetParent(node) ?? node.Parent) as FrameworkElement;
+    }
+
+    /// <summary>The name of the theme dictionary that applies to <paramref name="origin"/>.</summary>
+    private static string ThemeKey(FrameworkElement? origin)
+    {
+        if (SystemPreferences.HighContrast)
+        {
+            return "HighContrast";
+        }
+
+        var theme = origin?.ActualTheme ?? ElementTheme.Default;
+
+        if (theme == ElementTheme.Default)
+        {
+            theme = Application.Current?.RequestedTheme == ApplicationTheme.Dark
+                ? ElementTheme.Dark
+                : ElementTheme.Light;
+        }
+
+        return theme == ElementTheme.Dark ? "Dark" : "Light";
+    }
+
+    private static bool Lookup(ResourceDictionary dictionary, string key, string theme, out object? value)
+    {
+        return TryThemed(dictionary, key, theme, out value) || dictionary.TryGetValue(key, out value);
+    }
+
+    /// <summary>
+    /// Looks in the named theme dictionary of <paramref name="dictionary"/>
+    /// and of everything merged into it, last merged first, which is the order
+    /// XAML itself gives them.
+    /// </summary>
+    private static bool TryThemed(ResourceDictionary dictionary, string key, string theme, out object? value)
+    {
+        var themes = dictionary.ThemeDictionaries;
+
+        if (themes.Count > 0)
+        {
+            // "Default" stands in for any theme a dictionary does not name.
+            if (!themes.TryGetValue(theme, out var entry))
+            {
+                themes.TryGetValue("Default", out entry);
+            }
+
+            if (entry is ResourceDictionary themed && themed.TryGetValue(key, out value))
+            {
+                return true;
+            }
+        }
+
+        var merged = dictionary.MergedDictionaries;
+
+        for (var index = merged.Count - 1; index >= 0; index--)
+        {
+            if (TryThemed(merged[index], key, theme, out value))
+            {
+                return true;
+            }
         }
 
         value = null;

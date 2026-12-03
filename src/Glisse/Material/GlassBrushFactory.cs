@@ -36,14 +36,27 @@ namespace Glisse;
 ///   </description></item>
 /// </list>
 /// <para>
-/// The blur amount is declared animatable so a press can deepen the frost
-/// without rebuilding the graph.
+/// The graph is compiled once per compositor and every piece of glass is a
+/// brush made from that one factory. What differs between two pieces - how
+/// far it frosts, how hard it pushes colour, its tint - is declared animatable
+/// and set on each brush, so a hundred surfaces cost one shader, and a press
+/// can deepen the frost without rebuilding anything.
 /// </para>
 /// </remarks>
 internal static class GlassBrushFactory
 {
     /// <summary>The animatable path a caller may drive after the brush is built.</summary>
     internal const string BlurAmountProperty = "Frost.BlurAmount";
+
+    private const string SaturationProperty = "Deepen.Saturation";
+    private const string TintProperty = "Tint.Color";
+
+    // One compositor per UI thread, and so one factory per UI thread.
+    [ThreadStatic]
+    private static Compositor? cachedCompositor;
+
+    [ThreadStatic]
+    private static CompositionEffectFactory? cachedFactory;
 
     /// <summary>Numbers that fully describe one piece of glass.</summary>
     internal readonly record struct Recipe(
@@ -59,15 +72,16 @@ internal static class GlassBrushFactory
     internal static (float BlurScale, float Saturation) VariantProfile(GlassVariant variant) =>
         variant switch
         {
-            // Lets the backdrop through: barely softened, colour pushed hard so
-            // what is behind stays legible as itself.
-            GlassVariant.Clear => (0.22f, 1.55f),
+            // Lets the backdrop through: css:lg-blur is half a pixel on clear
+            // glass, so what is behind stays legible as itself.
+            GlassVariant.Clear => (0.08f, 1.5f),
 
-            // A free-standing panel: full frost.
-            GlassVariant.Regular => (1.0f, 1.28f),
+            // A free-standing pane: full frost, and upstream's saturate(1.5).
+            GlassVariant.Regular => (1.0f, 1.5f),
 
-            // The glass controls are made of: frosted enough for a label.
-            _ => (0.72f, 1.35f),
+            // The field's glass, which controls are made of: thinner, and
+            // pushed harder in colour (css:lg-field-saturate, 1.7 to 1.95).
+            _ => (0.7f, 1.8f),
         };
 
     /// <param name="compositor">The compositor the glass is drawn by.</param>
@@ -90,15 +104,38 @@ internal static class GlassBrushFactory
             return compositor.CreateColorBrush(Opaque(recipe.Tint));
         }
 
-        IGraphicsEffectSource source = new CompositionEffectSourceParameter("Backdrop");
-
         var (blurScale, variantSaturation) = VariantProfile(recipe.Variant);
+
+        var brush = Factory(compositor).CreateBrush();
+
+        brush.Properties.InsertScalar(BlurAmountProperty, MathF.Max(0f, recipe.BlurAmount * blurScale));
+        brush.Properties.InsertScalar(SaturationProperty, Math.Clamp(recipe.Saturation * variantSaturation, 0f, 2f));
+        brush.Properties.InsertColor(TintProperty, recipe.Tint);
+        brush.SetSourceParameter("Backdrop", backdrop());
+        return brush;
+    }
+
+    /// <summary>
+    /// The compiled graph for <paramref name="compositor"/>, built the first
+    /// time it is asked for.
+    /// </summary>
+    /// <remarks>
+    /// The factory is kept, never closed. A brush goes on drawing through the
+    /// graph its factory compiled, and closing the factory under it - which is
+    /// what disposing one does - can leave a brush that draws nothing at all.
+    /// </remarks>
+    private static CompositionEffectFactory Factory(Compositor compositor)
+    {
+        if (cachedFactory is not null && Equals(cachedCompositor, compositor))
+        {
+            return cachedFactory;
+        }
 
         IGraphicsEffectSource frosted = new GaussianBlurEffect
         {
             Name = "Frost",
-            Source = source,
-            BlurAmount = MathF.Max(0f, recipe.BlurAmount * blurScale),
+            Source = new CompositionEffectSourceParameter("Backdrop"),
+            BlurAmount = 8f,
             // Hard keeps the blur from fading out at the surface's edge, which
             // would read as a soft vignette instead of a cut piece of glass.
             BorderMode = EffectBorderMode.Hard,
@@ -107,20 +144,26 @@ internal static class GlassBrushFactory
 
         frosted = new SaturationEffect
         {
+            Name = "Deepen",
             Source = frosted,
-            Saturation = Math.Clamp(recipe.Saturation * variantSaturation, 0f, 10f),
+            Saturation = 1.5f,
         };
 
         var tinted = new CompositeEffect
         {
             Mode = CanvasComposite.SourceOver,
-            Sources = { frosted, new ColorSourceEffect { Name = "Tint", Color = recipe.Tint } },
+            Sources =
+            {
+                frosted,
+                new ColorSourceEffect { Name = "Tint", Color = Color.FromArgb(0, 255, 255, 255) },
+            },
         };
 
-        using var factory = compositor.CreateEffectFactory(tinted, new[] { BlurAmountProperty });
-        var brush = factory.CreateBrush();
-        brush.SetSourceParameter("Backdrop", backdrop());
-        return brush;
+        cachedFactory = compositor.CreateEffectFactory(
+            tinted,
+            new[] { BlurAmountProperty, SaturationProperty, TintProperty });
+        cachedCompositor = compositor;
+        return cachedFactory;
     }
 
     /// <summary>

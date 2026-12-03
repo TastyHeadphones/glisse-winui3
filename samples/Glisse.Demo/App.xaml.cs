@@ -1,3 +1,4 @@
+using Glisse.Demo.Shell;
 using Microsoft.UI.Xaml;
 
 namespace Glisse.Demo;
@@ -16,7 +17,13 @@ public partial class App : Application
     {
         try
         {
-            _window = new MainWindow();
+            // The first entry is the executable itself.
+            var options = LaunchOptions.Parse(Environment.GetCommandLineArgs().Skip(1).ToArray());
+
+            AppSettings.Theme = options.Theme;
+            AppSettings.Scene = options.Scene;
+
+            _window = new MainWindow(options);
             _window.Activate();
         }
         catch (Exception exception)

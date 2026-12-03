@@ -84,32 +84,45 @@
                             Background="{ThemeResource GlisseScrimBrush}"
                             Visibility="Collapsed" />
 
+                        <!-- The panel floats: inset from the window on every
+                             side, rounded all round, with a shadow under it.
+                             The shadow sits beside the clipped grid, not in
+                             it, because a rounded panel cuts away everything
+                             outside its own outline. -->
                         <Grid
                             x:Name="PART_Panel"
                             Margin="{ThemeResource GlisseSidebarInsetThickness}"
-                            HorizontalAlignment="Left"
-                            CornerRadius="{TemplateBinding CornerRadius}">
+                            HorizontalAlignment="Left">
 
-                            <glisse:GlassLayer
-                                BlurAmount="{ThemeResource GlisseSidebarBlur}"
+                            <glisse:GlassShadow
+                                BlurRadius="12"
                                 CornerRadius="{TemplateBinding CornerRadius}"
-                                Saturation="{ThemeResource GlisseGlassSaturation}"
-                                Tint="{ThemeResource GlisseSidebarGlassColor}"
-                                Variant="Regular" />
+                                OffsetY="4"
+                                Color="{ThemeResource GlisseShadowColor}" />
 
-                            <Border
-                                BorderBrush="{ThemeResource GlisseRimBrush}"
-                                BorderThickness="{ThemeResource GlisseRimThickness}"
-                                CornerRadius="{TemplateBinding CornerRadius}"
-                                IsHitTestVisible="False"
-                                Opacity="{ThemeResource GlisseRimShine}" />
+                            <Grid CornerRadius="{TemplateBinding CornerRadius}">
 
-                            <ContentPresenter
-                                Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch" />
+                                <glisse:GlassLayer
+                                    BlurAmount="{ThemeResource GlisseSidebarBlur}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Saturation="{ThemeResource GlisseGlassSaturation}"
+                                    Tint="{ThemeResource GlisseSidebarGlassColor}"
+                                    Variant="Regular" />
 
+                                <Border
+                                    BorderBrush="{ThemeResource GlissePaneRimBrush}"
+                                    BorderThickness="{ThemeResource GlisseRimThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    IsHitTestVisible="False"
+                                    Opacity="{ThemeResource GlisseRimShine}" />
+
+                                <ContentPresenter
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch" />
+
+                            </Grid>
                         </Grid>
                     </Grid>
                 </ControlTemplate>
@@ -140,11 +153,16 @@
     <Style BasedOn="{StaticResource GlisseSidebarInsetStyle}" TargetType="controls:SidebarInset" />
 
     <Style x:Key="GlisseSidebarTriggerStyle" TargetType="controls:SidebarTrigger">
+        <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Width" Value="36" />
         <Setter Property="Height" Value="36" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:SidebarTrigger">
@@ -174,7 +192,7 @@
 
                         <Border
                             x:Name="Hover"
-                            Background="{ThemeResource GlisseHoverOverlayBrush}"
+                            Background="{ThemeResource GlisseHighlightBrush}"
                             CornerRadius="10"
                             Opacity="0" />
 
@@ -317,7 +335,7 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
 
-                        <Grid>
+                        <Grid x:Name="PART_Heading">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -544,6 +562,7 @@
     <Style BasedOn="{StaticResource GlisseSidebarMenuItemStyle}" TargetType="controls:SidebarMenuItem" />
 
     <Style x:Key="GlisseSidebarMenuButtonStyle" TargetType="controls:SidebarMenuButton">
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
         <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
@@ -552,13 +571,19 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:SidebarMenuButton">
+                    <!-- No padding here: the selection and hover fills are
+                         children of this grid and have to reach its edges. The
+                         inset belongs to the icon and the label instead. -->
                     <Grid
                         x:Name="Root"
                         MinHeight="30"
-                        Padding="8,4,8,4"
                         Background="Transparent"
                         CornerRadius="8">
                         <Grid.ColumnDefinitions>
@@ -572,8 +597,7 @@
                                 <VisualState x:Name="Active">
                                     <VisualState.Setters>
                                         <Setter Target="Selection.Opacity" Value="1" />
-                                        <Setter Target="IconPresenter.Foreground" Value="{ThemeResource GlisseFillBrush}" />
-                                        <Setter Target="Label.FontWeight" Value="SemiBold" />
+                                        <Setter Target="Label.FontWeight" Value="Medium" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
@@ -581,6 +605,7 @@
                                 <VisualState x:Name="NoIcon">
                                     <VisualState.Setters>
                                         <Setter Target="IconPresenter.Visibility" Value="Collapsed" />
+                                        <Setter Target="Label.Margin" Value="8,4,8,4" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="WithIcon" />
@@ -591,11 +616,10 @@
                                 <VisualState x:Name="Full" />
                                 <VisualState x:Name="Railed">
                                     <VisualState.Setters>
+                                        <!-- 34 is the icon and its 8 px inset
+                                             either side, so it sits dead centre. -->
                                         <Setter Target="Label.Visibility" Value="Collapsed" />
                                         <Setter Target="Root.Width" Value="34" />
-                                        <Setter Target="Root.Padding" Value="0" />
-                                        <Setter Target="IconPresenter.Margin" Value="0" />
-                                        <Setter Target="IconPresenter.HorizontalAlignment" Value="Center" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
@@ -645,7 +669,7 @@
                         <Border
                             x:Name="Hover"
                             Grid.ColumnSpan="2"
-                            Background="{ThemeResource GlisseHoverOverlayBrush}"
+                            Background="{ThemeResource GlisseHighlightBrush}"
                             CornerRadius="8"
                             Opacity="0" />
 
@@ -654,15 +678,16 @@
                             Grid.Column="0"
                             Width="{ThemeResource GlisseIconSizeLarge}"
                             Height="{ThemeResource GlisseIconSizeLarge}"
-                            Margin="0,0,8,0"
+                            Margin="8,0,8,0"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Icon}"
-                            Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                            Foreground="{ThemeResource GlisseFillBrush}"
                             Style="{StaticResource GlisseIconSlotStyle}" />
 
                         <ContentPresenter
                             x:Name="Label"
                             Grid.Column="1"
+                            Margin="0,4,8,4"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Content}"
                             FontSize="{TemplateBinding FontSize}"
@@ -697,6 +722,7 @@
     <Style BasedOn="{StaticResource GlisseSidebarMenuSubItemStyle}" TargetType="controls:SidebarMenuSubItem" />
 
     <Style x:Key="GlisseSidebarMenuSubButtonStyle" TargetType="controls:SidebarMenuSubButton">
+        <Setter Property="CornerRadius" Value="7" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource GlisseSecondaryForegroundBrush}" />
         <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
@@ -704,13 +730,16 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:SidebarMenuSubButton">
                     <Grid
                         x:Name="Root"
                         MinHeight="26"
-                        Padding="8,3,8,3"
                         Background="Transparent"
                         CornerRadius="7">
 
@@ -753,12 +782,13 @@
 
                         <Border
                             x:Name="Hover"
-                            Background="{ThemeResource GlisseHoverOverlayBrush}"
+                            Background="{ThemeResource GlisseHighlightBrush}"
                             CornerRadius="7"
                             Opacity="0" />
 
                         <ContentPresenter
                             x:Name="Label"
+                            Margin="8,3,8,3"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Content}"
                             FontSize="{TemplateBinding FontSize}"
@@ -775,11 +805,16 @@
     <Style BasedOn="{StaticResource GlisseSidebarMenuSubButtonStyle}" TargetType="controls:SidebarMenuSubButton" />
 
     <Style x:Key="GlisseSidebarMenuActionStyle" TargetType="controls:SidebarMenuAction">
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Width" Value="22" />
         <Setter Property="Height" Value="22" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource GlisseSecondaryForegroundBrush}" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:SidebarMenuAction">
@@ -809,7 +844,7 @@
 
                         <Border
                             x:Name="Hover"
-                            Background="{ThemeResource GlisseHoverOverlayBrush}"
+                            Background="{ThemeResource GlisseHighlightBrush}"
                             CornerRadius="6"
                             Opacity="0" />
 

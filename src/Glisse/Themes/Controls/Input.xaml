@@ -77,17 +77,25 @@
                 <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
                 <Thickness x:Key="TextControlThemePadding">0</Thickness>
 
-                <StaticResource x:Key="TextControlForeground" ResourceKey="GlisseForegroundBrush" />
-                <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="GlisseForegroundBrush" />
-                <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="GlisseForegroundBrush" />
-                <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="GlisseDisabledForegroundBrush" />
+                <!--
+                    The text is drawn with brushes that belong to this one
+                    field, and Input paints them from the tokens of the theme
+                    the field is shown in. An alias to a token would be
+                    resolved once, in the application's theme, and a field on
+                    a dark surface in a light app would type black on dark.
+                    The colours here are only what shows before that happens.
+                -->
+                <SolidColorBrush x:Key="TextControlForeground" Color="#E0000000" />
+                <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#E0000000" />
+                <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#E0000000" />
+                <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#4D3C3C43" />
 
-                <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="GlissePlaceholderBrush" />
-                <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="GlissePlaceholderBrush" />
-                <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="GlissePlaceholderBrush" />
-                <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="GlisseDisabledForegroundBrush" />
+                <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#80000000" />
+                <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#80000000" />
+                <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#80000000" />
+                <SolidColorBrush x:Key="TextControlPlaceholderForegroundDisabled" Color="#4D3C3C43" />
 
-                <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="GlisseFillBrush" />
+                <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#FF0088FF" />
             </Grid.Resources>
 
             <VisualStateManager.VisualStateGroups>

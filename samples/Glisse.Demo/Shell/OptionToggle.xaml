@@ -1,0 +1,23 @@
+<UserControl
+    x:Class="Glisse.Demo.Shell.OptionToggle"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    HorizontalAlignment="Stretch"
+    IsTabStop="False">
+
+    <!-- A yes-or-no option: its name on the left, a switch on the right. -->
+    <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock
+            x:Name="LabelText"
+            VerticalAlignment="Center"
+            FontSize="13"
+            Style="{StaticResource DemoBodyStyle}" />
+        <glisse:Switch x:Name="Toggle" Grid.Column="1" VerticalAlignment="Center" />
+    </Grid>
+
+</UserControl>

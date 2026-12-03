@@ -9,12 +9,16 @@
         <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
         <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
         <Setter Property="FontSize" Value="{ThemeResource GlisseFontSizeMedium}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="CornerRadius" Value="{ThemeResource GlisseControlCornerRadiusMedium}" />
         <Setter Property="Padding" Value="{ThemeResource GlisseControlPaddingMedium}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:Button">
@@ -51,6 +55,11 @@
                                     <VisualState.Setters>
                                         <Setter Target="Dispersion.Opacity" Value="0" />
                                         <Setter Target="Rim.Opacity" Value="0.45" />
+                                        <!-- The glass overlays are a pale grey wash, which would
+                                             turn an accent fill to milk. A filled button
+                                             lightens on hover and darkens on press instead. -->
+                                        <Setter Target="HoverOverlay.Background" Value="{ThemeResource GlisseFilledHoverBrush}" />
+                                        <Setter Target="PressOverlay.Background" Value="{ThemeResource GlisseFilledPressBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
@@ -61,7 +70,6 @@
                                     <VisualState.Setters>
                                         <Setter Target="PART_Spinner.Visibility" Value="Visible" />
                                         <Setter Target="PART_IconPresenter.Visibility" Value="Collapsed" />
-                                        <Setter Target="PART_ContentPresenter.Opacity" Value="0.55" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
@@ -132,6 +140,17 @@
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center">
 
+                                <!-- The spinner takes the icon's place at the head of
+                                     the row. Laid over the label instead, the two
+                                     are simply drawn through one another. -->
+                                <controls:Spinner
+                                    x:Name="PART_Spinner"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Size="Small"
+                                    Visibility="Collapsed" />
+
                                 <ContentControl
                                     x:Name="PART_IconPresenter"
                                     HorizontalAlignment="Center"
@@ -149,14 +168,6 @@
                                     Foreground="{TemplateBinding Foreground}" />
 
                             </StackPanel>
-
-                            <controls:Spinner
-                                x:Name="PART_Spinner"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Foreground="{TemplateBinding Foreground}"
-                                Size="Small"
-                                Visibility="Collapsed" />
 
                         </Grid>
 

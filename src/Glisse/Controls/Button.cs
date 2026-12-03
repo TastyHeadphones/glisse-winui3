@@ -27,8 +27,14 @@ public enum ButtonVariant
 /// Several buttons that belong on one piece of glass are a <see cref="Toolbar"/>
 /// group, not a <see cref="Glass"/> wrapped around buttons.
 /// </para>
+/// <para>
+/// It derives from the platform's own button, not from the bare
+/// <c>ButtonBase</c>, for one reason: that is what gives it the platform's
+/// automation peer. A screen reader then announces it as a button and can
+/// press it, with nothing here to keep in step.
+/// </para>
 /// </remarks>
-public partial class Button : ButtonBase
+public partial class Button : Microsoft.UI.Xaml.Controls.Button
 {
     private const string MaterialPartName = "PART_Material";
     private const string IconPresenterPartName = "PART_IconPresenter";
@@ -42,7 +48,16 @@ public partial class Button : ButtonBase
     public Button()
     {
         DefaultStyleKey = typeof(Button);
-        Loaded += (_, _) => ApplyMetrics();
+
+        // The label and fill colours are resolved in code, so they are
+        // resolved again whenever the theme they were read in stops being the
+        // theme the button is drawn in.
+        Loaded += (_, _) =>
+        {
+            ApplyMetrics();
+            ApplyBrushes();
+        };
+        ActualThemeChanged += (_, _) => ApplyBrushes();
     }
 
     public static readonly DependencyProperty VariantProperty = DependencyProperty.Register(
@@ -228,6 +243,12 @@ public partial class Button : ButtonBase
         if (GetTemplateChild(SpinnerPartName) is Spinner spinner)
         {
             spinner.Size = metrics == SizeMetrics.Large ? GlisseSize.Medium : GlisseSize.Small;
+
+            // The spinner stands where the icon would, so it keeps the same
+            // gap to the label - and none when there is no label to clear.
+            spinner.Margin = IsIconOnly
+                ? new Thickness(0)
+                : new Thickness(0, 0, metrics.Gap, 0);
         }
     }
 

@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 
 namespace Glisse;
 
@@ -86,11 +87,19 @@ public sealed partial class GlassBackdrop : DependencyObject
     }
 
     /// <summary>
-    /// The backdrop <paramref name="element"/> should magnify: the marked
-    /// element in the same window, if there is one.
+    /// The backdrop <paramref name="element"/> should magnify: of the marked
+    /// elements in the same window, the one nearest to it in the tree.
     /// </summary>
+    /// <remarks>
+    /// Nearest means sharing the deepest ancestor. A page can then mark its
+    /// own scenery - a picture behind one card, say - and the lenses on that
+    /// card magnify the picture, while every other lens in the window still
+    /// finds the window's backdrop.
+    /// </remarks>
     internal static FrameworkElement? For(FrameworkElement element)
     {
+        var candidates = new List<FrameworkElement>();
+
         lock (Marked)
         {
             for (var i = Marked.Count - 1; i >= 0; i--)
@@ -104,11 +113,52 @@ public sealed partial class GlassBackdrop : DependencyObject
                 if (candidate.XamlRoot is not null
                     && ReferenceEquals(candidate.XamlRoot, element.XamlRoot))
                 {
-                    return candidate;
+                    candidates.Add(candidate);
                 }
             }
         }
 
-        return null;
+        if (candidates.Count <= 1)
+        {
+            return candidates.Count == 0 ? null : candidates[0];
+        }
+
+        // How far up from the lens each of its ancestors is.
+        var depths = new Dictionary<DependencyObject, int>();
+        var depth = 0;
+
+        for (DependencyObject? node = element; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            depths[node] = depth++;
+        }
+
+        FrameworkElement? nearest = null;
+        var nearestDepth = int.MaxValue;
+
+        foreach (var candidate in candidates)
+        {
+            // Never an ancestor of the lens: a surface that captured its own
+            // ancestor would be capturing itself.
+            if (depths.ContainsKey(candidate))
+            {
+                continue;
+            }
+
+            for (DependencyObject? node = candidate; node is not null; node = VisualTreeHelper.GetParent(node))
+            {
+                if (depths.TryGetValue(node, out var shared))
+                {
+                    if (shared < nearestDepth)
+                    {
+                        nearestDepth = shared;
+                        nearest = candidate;
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        return nearest ?? candidates[0];
     }
 }

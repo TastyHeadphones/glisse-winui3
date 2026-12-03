@@ -1,0 +1,50 @@
+<UserControl
+    x:Class="Glisse.Demo.Shell.ControlTile"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+
+    <!-- One control on the home page: its icon, its name, and what it is for. -->
+    <Button
+        x:Name="Tile"
+        Height="116"
+        Click="OnClick"
+        Style="{StaticResource DemoTileButtonStyle}">
+        <Grid ColumnSpacing="14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border
+                Width="38"
+                Height="38"
+                VerticalAlignment="Top"
+                Background="{ThemeResource DemoAccentWashBrush}"
+                CornerRadius="11">
+                <FontIcon
+                    x:Name="Icon"
+                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                    FontSize="17"
+                    Foreground="{ThemeResource GlisseFillBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock
+                    x:Name="TitleText"
+                    FontFamily="{ThemeResource GlisseFontFamily}"
+                    FontSize="14"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource GlisseForegroundBrush}" />
+                <TextBlock
+                    x:Name="SummaryText"
+                    FontFamily="{ThemeResource GlisseFontFamily}"
+                    FontSize="12"
+                    Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                    LineHeight="17"
+                    MaxLines="3"
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+    </Button>
+
+</UserControl>

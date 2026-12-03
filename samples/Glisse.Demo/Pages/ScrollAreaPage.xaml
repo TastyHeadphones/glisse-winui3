@@ -1,0 +1,55 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.ScrollAreaPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="Content that dissolves under a bar"
+            Description="Lay a bar over the top of a ScrollArea and tell the area how deep it is. The content starts clear of the bar, and fades out as it passes behind instead of sliding under a hard edge. Scroll the list to see it."
+            StageMinHeight="480">
+            <Grid
+                Width="360"
+                Height="390"
+                Background="{ThemeResource DemoScrollGroundBrush}"
+                CornerRadius="28">
+                <glisse:ScrollArea Bar="64" Foot="28">
+                    <StackPanel
+                        x:Name="Rows"
+                        Padding="12,0,12,0"
+                        Spacing="2" />
+                </glisse:ScrollArea>
+
+                <!-- The bar belongs to whoever uses the area. Being glass, it
+                     frosts what scrolls behind it. -->
+                <glisse:Glass
+                    Height="46"
+                    Margin="10,10,10,0"
+                    Padding="16,0,16,0"
+                    VerticalAlignment="Top"
+                    CornerRadius="23"
+                    Variant="Regular">
+                    <Grid>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource GlisseForegroundBrush}"
+                            Text="Inbox" />
+                        <TextBlock
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                            Text="18 messages" />
+                    </Grid>
+                </glisse:Glass>
+            </Grid>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

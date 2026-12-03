@@ -138,6 +138,7 @@ public partial class Menu : Control
 
             _popup = new GlassPopupHost(this);
             _popup.Card = _rows;
+            _popup.Opened += (_, _) => _rows.TakeFocus();
             _popup.Closed += (_, _) => OpenChanged?.Invoke(this, false);
         }
 
@@ -251,6 +252,7 @@ public partial class ContextMenu : ContentControl
 
             _popup = new GlassPopupHost(this);
             _popup.Card = _rows;
+            _popup.Opened += (_, _) => _rows.TakeFocus();
             _popup.Closed += (_, _) => OpenChanged?.Invoke(this, false);
         }
 

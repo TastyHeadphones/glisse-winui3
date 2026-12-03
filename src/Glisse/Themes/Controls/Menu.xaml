@@ -16,7 +16,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:MenuRow">
-                    <Grid x:Name="Root" Background="Transparent" CornerRadius="8">
+                    <Grid x:Name="Root" MinHeight="32" Background="Transparent" CornerRadius="14">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -40,6 +40,17 @@
                                 </VisualState>
                                 <VisualState x:Name="WithIcon" />
                             </VisualStateGroup>
+                            <!-- The button's own focus states: Focused is the
+                                 keyboard, PointerFocused a press. -->
+                            <VisualStateGroup x:Name="FocusStates">
+                                <VisualState x:Name="Unfocused" />
+                                <VisualState x:Name="PointerFocused" />
+                                <VisualState x:Name="Focused">
+                                    <VisualState.Setters>
+                                        <Setter Target="Mark.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">
@@ -61,19 +72,27 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
 
+                        <!-- Where the keyboard is, on a layer of its own. -->
+                        <Border
+                            x:Name="Mark"
+                            Grid.ColumnSpan="2"
+                            Background="{ThemeResource GlisseHighlightBrush}"
+                            CornerRadius="14"
+                            Opacity="0" />
+
                         <Border
                             x:Name="Hover"
                             Grid.ColumnSpan="2"
-                            Background="{ThemeResource GlisseSelectionBrush}"
-                            CornerRadius="8"
+                            Background="{ThemeResource GlisseHighlightBrush}"
+                            CornerRadius="14"
                             Opacity="0" />
 
                         <ContentControl
                             x:Name="IconPresenter"
                             Grid.Column="0"
-                            Width="16"
-                            Height="16"
-                            Margin="10,0,8,0"
+                            Width="18"
+                            Height="18"
+                            Margin="12,0,-2,0"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Icon}"
                             Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
@@ -82,7 +101,7 @@
                         <ContentPresenter
                             x:Name="Label"
                             Grid.Column="1"
-                            Padding="10,7,14,7"
+                            Padding="12,6,12,6"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Content}"
                             FontSize="{TemplateBinding FontSize}"
@@ -104,6 +123,12 @@
                 <ControlTemplate TargetType="controls:MenuRowPanel">
                     <Grid>
 
+                        <!-- First, so it is under the glass: what the card
+                             casts on the page. css: 0 12px 40px lg-shadow -->
+                        <glisse:GlassShadow
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Color="{ThemeResource GlisseShadowColor}" />
+
                         <glisse:GlassLayer
                             BlurAmount="{ThemeResource GlisseBlur}"
                             CornerRadius="{TemplateBinding CornerRadius}"
@@ -111,14 +136,14 @@
                             Variant="Regular" />
 
                         <Border
-                            BorderBrush="{ThemeResource GlisseRimBrush}"
+                            BorderBrush="{ThemeResource GlissePaneRimBrush}"
                             BorderThickness="{ThemeResource GlisseRimThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}"
                             IsHitTestVisible="False"
                             Opacity="{ThemeResource GlisseRimShine}" />
 
                         <ScrollViewer
-                            Margin="4"
+                            Margin="6"
                             HorizontalScrollBarVisibility="Disabled"
                             VerticalScrollBarVisibility="Auto">
                             <StackPanel x:Name="PART_Rows" />

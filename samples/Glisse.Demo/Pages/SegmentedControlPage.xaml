@@ -1,0 +1,81 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.SegmentedControlPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="A segmented control"
+            Description="Every segment is as wide as the widest, so the thumb keeps its shape as it slides from one to the next. Press a segment, or use the arrow keys, Home and End.">
+            <StackPanel Spacing="14">
+                <glisse:SegmentedControl
+                    x:Name="Demo"
+                    HorizontalAlignment="Center"
+                    AutomationProperties.Name="Calendar view"
+                    Value="week"
+                    ValueChanged="OnValueChanged">
+                    <glisse:GlisseItem Label="Day" Value="day" />
+                    <glisse:GlisseItem Label="Week" Value="week" />
+                    <glisse:GlisseItem Label="Month" Value="month" />
+                    <glisse:GlisseItem Label="Year" Value="year" />
+                </glisse:SegmentedControl>
+                <TextBlock
+                    x:Name="Readout"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Value: week" />
+            </StackPanel>
+
+            <shell:ControlExample.Options>
+                <StackPanel Spacing="14">
+                    <shell:OptionField Label="Size">
+                        <glisse:Select
+                            x:Name="SizePicker"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="Size"
+                            Size="Small"
+                            Value="Medium"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="Small" Value="Small" />
+                            <glisse:GlisseItem Label="Medium" Value="Medium" />
+                            <glisse:GlisseItem Label="Large" Value="Large" />
+                        </glisse:Select>
+                    </shell:OptionField>
+                    <shell:OptionToggle x:Name="DisabledOption" Label="Disabled" Toggled="OnToggled" />
+                </StackPanel>
+            </shell:ControlExample.Options>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="More"
+            Title="Two segments, and one that is switched off"
+            Description="With two segments it does the work of a switch that names both of its states. An item's IsEnabled takes one segment out of play.">
+            <StackPanel Spacing="18">
+                <glisse:SegmentedControl
+                    HorizontalAlignment="Center"
+                    AutomationProperties.Name="Units"
+                    Value="metric">
+                    <glisse:GlisseItem Label="Metric" Value="metric" />
+                    <glisse:GlisseItem Label="Imperial" Value="imperial" />
+                </glisse:SegmentedControl>
+                <glisse:SegmentedControl
+                    HorizontalAlignment="Center"
+                    AutomationProperties.Name="Quality"
+                    Value="high">
+                    <glisse:GlisseItem Label="Low" Value="low" />
+                    <glisse:GlisseItem Label="High" Value="high" />
+                    <glisse:GlisseItem
+                        IsEnabled="False"
+                        Label="Lossless"
+                        Value="lossless" />
+                </glisse:SegmentedControl>
+            </StackPanel>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

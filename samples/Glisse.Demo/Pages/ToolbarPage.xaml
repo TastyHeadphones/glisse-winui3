@@ -1,0 +1,93 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.ToolbarPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="A toolbar"
+            Description="The bar itself is not glass: each group is, which is what makes it read as clusters floating over the page. A title goes at one end and a spacer pushes the groups to the other."
+            ExampleAlignment="Stretch">
+            <StackPanel Spacing="16">
+                <glisse:Toolbar AutomationProperties.Name="Document toolbar">
+                    <glisse:ToolbarTitle Title="Untitled" Subtitle="Edited just now" />
+                    <glisse:ToolbarSpacer />
+                    <glisse:ToolbarGroup>
+                        <glisse:ToolbarItem
+                            IsPressed="True"
+                            Label="Bold"
+                            Selected="OnFormat">
+                            <glisse:ToolbarItem.Icon>
+                                <FontIcon Glyph="&#xE8DD;" />
+                            </glisse:ToolbarItem.Icon>
+                        </glisse:ToolbarItem>
+                        <glisse:ToolbarItem Label="Italic" Selected="OnFormat">
+                            <glisse:ToolbarItem.Icon>
+                                <FontIcon Glyph="&#xE8DB;" />
+                            </glisse:ToolbarItem.Icon>
+                        </glisse:ToolbarItem>
+                        <glisse:ToolbarItem Label="Underline" Selected="OnFormat">
+                            <glisse:ToolbarItem.Icon>
+                                <FontIcon Glyph="&#xE8DC;" />
+                            </glisse:ToolbarItem.Icon>
+                        </glisse:ToolbarItem>
+                    </glisse:ToolbarGroup>
+                    <glisse:ToolbarGroup>
+                        <glisse:ToolbarItem Label="Undo" Selected="OnAction">
+                            <glisse:ToolbarItem.Icon>
+                                <FontIcon Glyph="&#xE7A7;" />
+                            </glisse:ToolbarItem.Icon>
+                        </glisse:ToolbarItem>
+                        <glisse:ToolbarItem IsEnabled="False" Label="Redo">
+                            <glisse:ToolbarItem.Icon>
+                                <FontIcon Glyph="&#xE7A6;" />
+                            </glisse:ToolbarItem.Icon>
+                        </glisse:ToolbarItem>
+                    </glisse:ToolbarGroup>
+                </glisse:Toolbar>
+                <TextBlock
+                    x:Name="Readout"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Bold is on. Press an item." />
+            </StackPanel>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Mixed"
+            Title="With other controls in it"
+            Description="Anything can stand in a toolbar beside the groups: a search field, a menu, a button. Each is already glass, so each reads as one more cluster."
+            ExampleAlignment="Stretch"
+            StageMinHeight="260">
+            <glisse:Toolbar VerticalAlignment="Top" AutomationProperties.Name="Library toolbar">
+                <glisse:ToolbarTitle Title="Library" Subtitle="128 items" />
+                <glisse:ToolbarSpacer />
+                <glisse:SearchField Width="200" AutomationProperties.Name="Search the library" />
+                <glisse:ToolbarGroup>
+                    <glisse:ToolbarItem Label="Grid">
+                        <glisse:ToolbarItem.Icon>
+                            <FontIcon Glyph="&#xF0E2;" />
+                        </glisse:ToolbarItem.Icon>
+                    </glisse:ToolbarItem>
+                    <glisse:ToolbarItem IsPressed="True" Label="List">
+                        <glisse:ToolbarItem.Icon>
+                            <FontIcon Glyph="&#xE8FD;" />
+                        </glisse:ToolbarItem.Icon>
+                    </glisse:ToolbarItem>
+                </glisse:ToolbarGroup>
+                <glisse:Menu AutomationProperties.Name="More">
+                    <glisse:GlisseMenuItem Label="Sort by name" />
+                    <glisse:GlisseMenuItem Label="Sort by date" />
+                    <glisse:GlisseMenuSeparator />
+                    <glisse:GlisseMenuItem Label="Select all" />
+                </glisse:Menu>
+            </glisse:Toolbar>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

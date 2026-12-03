@@ -1,0 +1,75 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.SelectPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="One from a list"
+            Description="The list unfolds out of the control, with a tick against the current choice. Space or Enter opens it from the keyboard, and the arrow keys change the choice without opening it at all."
+            StageMinHeight="300">
+            <StackPanel VerticalAlignment="Top" Spacing="14">
+                <glisse:Select
+                    x:Name="Demo"
+                    HorizontalAlignment="Center"
+                    AutomationProperties.Name="Time zone"
+                    Value="cet"
+                    ValueChanged="OnValueChanged">
+                    <glisse:GlisseItem Label="London" Value="gmt" />
+                    <glisse:GlisseItem Label="Paris" Value="cet" />
+                    <glisse:GlisseItem Label="New York" Value="est" />
+                    <glisse:GlisseItem Label="Tokyo" Value="jst" />
+                    <glisse:GlisseItem Label="Sydney" Value="aest" />
+                </glisse:Select>
+                <TextBlock
+                    x:Name="Readout"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Value: cet" />
+            </StackPanel>
+
+            <shell:ControlExample.Options>
+                <StackPanel Spacing="14">
+                    <shell:OptionField Label="Size">
+                        <glisse:SegmentedControl
+                            x:Name="SizePicker"
+                            HorizontalAlignment="Left"
+                            AutomationProperties.Name="Size"
+                            Size="Small"
+                            Value="Medium"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="S" Value="Small" />
+                            <glisse:GlisseItem Label="M" Value="Medium" />
+                            <glisse:GlisseItem Label="L" Value="Large" />
+                        </glisse:SegmentedControl>
+                    </shell:OptionField>
+                    <shell:OptionToggle x:Name="DisabledOption" Label="Disabled" Toggled="OnToggled" />
+                </StackPanel>
+            </shell:ControlExample.Options>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Partial"
+            Title="With a row that cannot be picked"
+            Description="An item's IsEnabled dims its row and takes it out of the arrow keys' path."
+            StageMinHeight="260">
+            <glisse:Select
+                VerticalAlignment="Top"
+                AutomationProperties.Name="Export format"
+                Value="png">
+                <glisse:GlisseItem Label="PNG" Value="png" />
+                <glisse:GlisseItem Label="JPEG" Value="jpeg" />
+                <glisse:GlisseItem
+                    IsEnabled="False"
+                    Label="PDF (not on this plan)"
+                    Value="pdf" />
+            </glisse:Select>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

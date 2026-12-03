@@ -248,10 +248,20 @@ public partial class Combobox : Control
 
         if (_popup is null)
         {
-            _rows = new ListRowPanel { MinWidth = ActualWidth, EmptyContent = EmptyContent };
+            _rows = new ListRowPanel
+            {
+                MinWidth = ActualWidth,
+                EmptyContent = EmptyContent,
+
+                // The first match is lit, because Enter takes it.
+                HighlightsFirst = true,
+            };
+
             _rows.ItemInvoked += OnRowInvoked;
 
-            _popup = new GlassPopupHost(this)
+            // The keyboard stays in the field while the list is open, so the
+            // card must not be a popup that takes focus.
+            _popup = new GlassPopupHost(this, keepsFocusOnAnchor: true)
             {
                 Card = _rows,
                 Alignment = PopupAlignment.Start,
@@ -272,6 +282,9 @@ public partial class Combobox : Control
         }
 
         _rows?.SetItems(Matches(), Value);
+
+        // The card has grown or shrunk with what matches.
+        _popup?.Reflow();
     }
 
     private void OnRowInvoked(object? sender, GlisseItem item)
@@ -284,11 +297,21 @@ public partial class Combobox : Control
 
         Value = item.Value;
         _popup?.Close();
+        _input?.CaretToEnd();
     }
 
-    protected override void OnKeyDown(KeyRoutedEventArgs e)
+    /// <remarks>
+    /// Taken on the way down to the text box, which would otherwise spend the
+    /// arrows on moving its caret.
+    /// </remarks>
+    protected override void OnPreviewKeyDown(KeyRoutedEventArgs e)
     {
-        base.OnKeyDown(e);
+        base.OnPreviewKeyDown(e);
+
+        if (e.Handled)
+        {
+            return;
+        }
 
         switch (e.Key)
         {
@@ -296,15 +319,18 @@ public partial class Combobox : Control
                 Open();
                 e.Handled = true;
                 break;
+            case VirtualKey.Down or VirtualKey.Up when IsOpen:
+                e.Handled = _rows?.MoveHighlight(e.Key) == true;
+                break;
             case VirtualKey.Escape when IsOpen:
                 _popup?.Close();
                 e.Handled = true;
                 break;
             case VirtualKey.Enter when IsOpen:
-                var first = Matches().FirstOrDefault(item => item.IsEnabled);
-                if (first is not null)
+                var chosen = _rows?.HighlightedItem ?? Matches().FirstOrDefault(item => item.IsEnabled);
+                if (chosen is not null)
                 {
-                    OnRowInvoked(this, first);
+                    OnRowInvoked(this, chosen);
                     e.Handled = true;
                 }
 

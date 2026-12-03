@@ -43,13 +43,25 @@ control styles themselves come from `Themes/Generic.xaml` and need no merging.
 Glass has to have something to refract. A window with a flat fill shows almost
 nothing; give it a gradient, an image, or content that scrolls underneath.
 
+Glass takes the theme of the element it is in, not the app's. Over a dark
+picture in a light app, set `RequestedTheme="Dark"` on the container and
+everything inside it — tints, labels, the cards its menus open — follows.
+
 ## The controls
 
-**Material** — `Glass`, and `GlassLayer` for the material on its own.
+**Material** — `Glass`, `GlassLayer` for the material on its own, and
+`GlassShadow` for the shadow a floating surface casts. Glass is see-through,
+so a shadow drawn behind it would be sampled by the material and grey its
+middle; `GlassShadow` paints only the part that falls outside the surface's
+outline, as a CSS `box-shadow` does. Put it first among the children of the
+element that moves, and never inside a panel that has a `CornerRadius` — such
+a panel clips to its own outline, which is exactly where a shadow is not.
 
 **Buttons and input** — `Button`, `Switch`, `Checkbox`, `SegmentedControl`,
 `RadioGroup` / `RadioOption`, `Slider`, `Stepper`, `Input`, `SearchField`,
-`Select` / `ListRow`, `Combobox`.
+`Select` / `ListRow`, `Combobox`. A `SegmentedControl` left to its own size
+makes every segment as wide as its widest label; stretched, it shares the
+width it is given equally between them.
 
 **Navigation and feedback** — `TabBar` / `TabButton`, `Progress`, `Spinner`,
 `Menu` / `ContextMenu` / `MenuRow`, `Toolbar` with `ToolbarTitle`,
@@ -57,7 +69,13 @@ nothing; give it a gradient, an image, or content that scrolls underneath.
 
 **Overlays** — `Dialog`, `Modal`, `Sheet`. Each roots itself in a `Popup`
 declared inside its own template, so you can write one inline in a page and it
-still floats above everything, unclipped by its parent.
+still covers the whole window, wherever in the page it was declared.
+
+Everything that pops up — overlays, menus, the lists of a `Select` and a
+`Combobox` — stays inside the window. A popup allowed past the window's edge
+is given a window of its own, and glass in a window of its own has nothing
+behind it to sample. Cards flip above their trigger and clamp to the window
+instead.
 
 **Sidebar** — `SidebarProvider`, `Sidebar`, `SidebarInset`, `SidebarTrigger`,
 `SidebarHeader` / `SidebarContent` / `SidebarFooter`, `SidebarSeparator`,
@@ -71,6 +89,11 @@ The resources in `Themes/Tokens.xaml` mirror the web library's `--lg-*`
 custom properties, with light, dark and high-contrast dictionaries. Colours are
 declared twice, once as a `Color` for the composition layer to sample and once
 as a `SolidColorBrush` for XAML, because the two cannot share a value.
+
+Whatever a control resolves in code it resolves against the theme it is
+actually drawn in, and resolves again when that theme changes — so switching
+between light and dark at run time, or nesting a dark region inside a light
+page, needs nothing from you.
 
 Override one in your own resources and everything downstream follows:
 
@@ -114,6 +137,59 @@ pointer — arrows move within a segmented control, a radio group, a tab bar, a
 select and the sidebar; Escape closes any overlay that says it can be
 dismissed.
 
+**Focus.** Keyboard focus is drawn as the web library draws it: one ring,
+`GlisseRingBrush` (`--lg-ring`), two pixels wide and two clear of the control,
+following its corners. Rows in a sidebar draw it inside their own edge.
+
+**Popped-up cards.** A `Select` or a `Menu` takes the keyboard when it opens:
+Up and Down step through the rows and wrap, Home and End jump, Enter chooses,
+Escape closes and gives focus back to what opened it. A `Combobox` works the
+other way round — focus never leaves the field, so typing goes on narrowing
+the list while Up and Down move a highlight through it and Enter takes the
+highlighted row.
+
+**Automation.** `Button` and the button-like parts — toolbar buttons, menu
+rows, the sidebar's trigger and actions — sit on the platform's own button
+peer, so a screen reader announces and presses them with no pattern of ours in
+between. Segments, tabs, list rows, radio options and sidebar rows also report
+whether they are selected. A sidebar scrolls its own list to the current row
+when the selection is made somewhere else.
+
+## The demo
+
+`samples/Glisse.Demo` is laid out the way the WinUI 3 Gallery is, and built
+from the library it shows: the navigation is a `Sidebar`, and the title bar
+holds a `SidebarTrigger`, a back button, a `Combobox` that searches every page
+and a light/dark switch.
+
+- **Home** — a tile per control, grouped as the sidebar is: Material, Basic
+  input, Text, Navigation, Menus, Dialogs and sheets, Status, Scrolling,
+  Fundamentals.
+- **A page per control** — a column of examples. Each one is the control live
+  on a stage, the options that change it beside it, and the XAML and C# that
+  made it underneath, highlighted and copyable.
+- **Stages** — every example sits over scenery with enough colour and edges in
+  it to show what the material is doing. The swatches in a stage's corner
+  change that stage; Settings changes the default. The scenes are Aurora, Dusk,
+  Lagoon, Meadow (a light one) and Plain (which follows the app's theme).
+- **Settings** — theme and default backdrop.
+
+It takes a few arguments, so that any state can be opened directly — which is
+also how it is screenshotted:
+
+```
+Glisse.Demo.exe --page combobox --theme dark --scene lagoon --source
+```
+
+| Argument | |
+| --- | --- |
+| `--page <id>` | The page to open: `home`, `settings`, or a control's id — `button`, `segmented-control`, `tab-bar`, … |
+| `--theme light\|dark` | The app's theme. Left out, the system's. |
+| `--scene <name>` | The default backdrop. |
+| `--scroll <px>` | How far down the page to start. |
+| `--width <px>` `--height <px>` | The window's size. |
+| `--source` | Open every example's source pane. |
+
 ## Building
 
 Needs .NET SDK 8.0.100 or newer and a Windows machine. Visual Studio is not
@@ -123,10 +199,6 @@ required.
 dotnet build Glisse.sln
 dotnet run --project samples/Glisse.Demo
 ```
-
-The sample is the test harness: a page per control group, every variant and
-state laid out over a backdrop with enough colour and edges in it to show what
-the material is actually doing.
 
 ### Cutting a release
 
@@ -161,7 +233,7 @@ tooling — so a plain `dotnet build` fails with MSB4062. Setting them false pic
 the self-contained pipeline inside the `Microsoft.WindowsAppSDK` package
 instead.
 
-### One rule when writing templates
+### Rules when writing templates
 
 Inside a `ContentControl` or `ButtonBase` template there may be exactly **one**
 `ContentPresenter`, the one bound to `Content`. Every other slot — an icon, a
@@ -173,6 +245,19 @@ templated parent's `Content`, which every optional slot is until it is filled.
 Two presenters then hold the same element, an element can only have one parent,
 and the next measure fails — reported by WinUI, with no stack and no element
 named, as a bare `InvalidCastException: No such interface supported` at startup.
+
+Two smaller ones, both found the hard way:
+
+- A `StaticResource` alias inside a template — `<StaticResource
+  x:Key="TextControlForeground" ResourceKey="GlisseForegroundBrush" />` — is
+  resolved once, in the app's theme, and never again. A text field on a dark
+  stage in a light app then types black on dark. `Input` instead gives each
+  field its own brushes and paints them from the tokens.
+- A light-dismiss `Popup` takes keyboard focus the moment it opens. A card
+  that is driven from its trigger, as a combobox's list is driven from its
+  field, cannot be one; `GlassPopupHost` closes such a card itself — on a press
+  anywhere else, when focus leaves the field, and when the field moves away
+  from under it.
 
 ## Deviations from the web library
 

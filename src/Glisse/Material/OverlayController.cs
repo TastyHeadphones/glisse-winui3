@@ -68,7 +68,11 @@ internal sealed class OverlayController
 
         if (_popup is not null)
         {
-            _popup.ShouldConstrainToRootBounds = false;
+            // Inside the window, not in a window of its own: the overlay is
+            // the size of the window anyway, and glass in a separate popup
+            // window has only that window's content to sample, so the card
+            // would be a tint over an unblurred page.
+            _popup.ShouldConstrainToRootBounds = true;
             // Light dismiss would close on any outside press, including one on
             // another overlay above this one. The scrim handles it instead.
             _popup.IsLightDismissEnabled = false;
@@ -77,6 +81,7 @@ internal sealed class OverlayController
         if (_root is not null)
         {
             _root.KeyDown += OnRootKeyDown;
+            _root.PointerWheelChanged += OnRootWheel;
         }
 
         if (_scrim is not null)
@@ -90,6 +95,7 @@ internal sealed class OverlayController
         if (_root is not null)
         {
             _root.KeyDown -= OnRootKeyDown;
+            _root.PointerWheelChanged -= OnRootWheel;
         }
 
         if (_scrim is not null)
@@ -123,6 +129,8 @@ internal sealed class OverlayController
 
         _popup.XamlRoot = xamlRoot;
         StartTrackingSize(xamlRoot);
+        _owner.EffectiveViewportChanged -= OnOwnerMoved;
+        _owner.EffectiveViewportChanged += OnOwnerMoved;
         Resize();
 
         if (!_popup.IsOpen)
@@ -152,6 +160,7 @@ internal sealed class OverlayController
         _popup.IsOpen = false;
         Depth = Math.Max(0, Depth - 1);
         StopTrackingSize();
+        _owner.EffectiveViewportChanged -= OnOwnerMoved;
 
         _restoreFocusTo?.Focus(FocusState.Programmatic);
         _restoreFocusTo = null;
@@ -209,6 +218,64 @@ internal sealed class OverlayController
         var size = _owner.XamlRoot.Size;
         _root.Width = size.Width;
         _root.Height = size.Height;
+        Anchor();
+    }
+
+    /// <summary>
+    /// Puts the popup's corner on the window's corner.
+    /// </summary>
+    /// <remarks>
+    /// A popup that lives in a template shows its child from wherever the
+    /// popup itself was laid out - the middle of a page, if that is where the
+    /// overlay was declared. The offsets take that position back out, so the
+    /// covering grid starts at the window's own origin whatever the control's
+    /// place in the page.
+    /// </remarks>
+    private void Anchor()
+    {
+        if (_popup is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var origin = _popup
+                .TransformToVisual(null)
+                .TransformPoint(new Windows.Foundation.Point(0, 0));
+
+            if (Math.Abs(_popup.HorizontalOffset + origin.X) > 0.25)
+            {
+                _popup.HorizontalOffset = -origin.X;
+            }
+
+            if (Math.Abs(_popup.VerticalOffset + origin.Y) > 0.25)
+            {
+                _popup.VerticalOffset = -origin.Y;
+            }
+        }
+        catch (Exception)
+        {
+            // Not in a tree yet; opening will ask again.
+        }
+    }
+
+    private void OnOwnerMoved(FrameworkElement sender, EffectiveViewportChangedEventArgs args)
+    {
+        if (IsOpen)
+        {
+            Anchor();
+        }
+    }
+
+    /// <summary>
+    /// A wheel turned over the overlay stops here. What the popup shows is not
+    /// a visual child of the page, but its events still bubble to the page,
+    /// and the page would scroll away under the scrim.
+    /// </summary>
+    private void OnRootWheel(object sender, PointerRoutedEventArgs args)
+    {
+        args.Handled = true;
     }
 
     /// <summary>The window's size, or zero when there is no window yet.</summary>

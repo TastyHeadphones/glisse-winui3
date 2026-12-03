@@ -25,10 +25,17 @@ public partial class Switch : Control
     private const string ThumbMaterialPartName = "PART_ThumbMaterial";
     private const string TrackPartName = "PART_Track";
 
-    /// <summary>Track and thumb geometry, in px. iOS proportions.</summary>
-    private const double TrackWidth = 51;
-    private const double TrackHeight = 31;
+    /// <summary>
+    /// Track and thumb geometry, in px. The web library draws its switch at
+    /// 160 x 67 and scales it by 26/67, which lands on a 62 x 26 track with a
+    /// capsule thumb of about 36 x 22 - wider than it is tall, which is what
+    /// separates this switch from the round-thumbed one before it.
+    /// </summary>
+    private const double TrackWidth = 62;
+    private const double TrackHeight = 26;
     private const double ThumbInset = 2;
+    private const double ThumbWidth = 36;
+    private const double ThumbHeight = TrackHeight - (ThumbInset * 2);
 
     private FrameworkElement? _thumb;
     private GlassLayer? _thumbMaterial;
@@ -77,9 +84,8 @@ public partial class Switch : Control
 
         if (_thumb is not null)
         {
-            var diameter = TrackHeight - (ThumbInset * 2);
-            _thumb.Width = diameter;
-            _thumb.Height = diameter;
+            _thumb.Width = ThumbWidth;
+            _thumb.Height = ThumbHeight;
             ElementCompositionPreview.SetIsTranslationEnabled(_thumb, true);
         }
 
@@ -98,8 +104,7 @@ public partial class Switch : Control
             return;
         }
 
-        var diameter = TrackHeight - (ThumbInset * 2);
-        var travel = TrackWidth - diameter - (ThumbInset * 2);
+        var travel = TrackWidth - ThumbWidth - (ThumbInset * 2);
         var target = new Vector3(IsOn ? (float)travel : 0f, 0f, 0f);
 
         var visual = ElementCompositionPreview.GetElementVisual(_thumb);
@@ -152,10 +157,15 @@ public partial class Switch : Control
 
         if (_thumbMaterial is not null)
         {
-            // Lifting the thumb thickens the glass it is made of.
-            _thumbMaterial.Zoom = held
-                ? ThemeTokens.Double(this, "GlisseLensZoom", 1.45d) * 1.2d
-                : ThemeTokens.Double(this, "GlisseLensZoom", 1.45d);
+            // Lifting the thumb clears it: at rest it is a white knob, held it
+            // is a bead of glass with the track showing through. It samples
+            // what is directly under it rather than lensing the far backdrop,
+            // because what is under it is the track - a lens here would show
+            // the page through a hole in the switch.
+            _thumbMaterial.Tint = ThemeTokens.Color(
+                this,
+                held ? "GlisseKnobHeldColor" : "GlisseKnobColor",
+                Microsoft.UI.Colors.White);
         }
     }
 

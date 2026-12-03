@@ -8,11 +8,16 @@
          through, decoration when there is not - the control decides which by
          taking it out of the tab order. -->
     <Style x:Key="GlisseSheetHandleStyle" TargetType="Button">
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="40,8,40,10" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
         <Setter Property="AutomationProperties.Name" Value="Resize" />
         <Setter Property="Template">
             <Setter.Value>
@@ -77,7 +82,8 @@
                                         <VisualState.Setters>
                                             <Setter Target="PART_Card.Margin" Value="0" />
                                             <Setter Target="PART_Card.MaxWidth" Value="Infinity" />
-                                            <Setter Target="PART_Card.CornerRadius" Value="{ThemeResource GlisseSheetFullCornerRadius}" />
+                                            <Setter Target="CardClip.CornerRadius" Value="{ThemeResource GlisseSheetFullCornerRadius}" />
+                                            <Setter Target="CardShadow.CornerRadius" Value="{ThemeResource GlisseSheetFullCornerRadius}" />
                                             <Setter Target="PART_Material.CornerRadius" Value="{ThemeResource GlisseSheetFullCornerRadius}" />
                                             <Setter Target="CardRim.CornerRadius" Value="{ThemeResource GlisseSheetFullCornerRadius}" />
                                         </VisualState.Setters>
@@ -111,92 +117,102 @@
                                 Margin="{ThemeResource GlisseSheetInsetThickness}"
                                 MaxWidth="{ThemeResource GlisseSheetWidth}"
                                 HorizontalAlignment="Stretch"
-                                VerticalAlignment="Bottom"
-                                CornerRadius="{TemplateBinding CornerRadius}">
+                                VerticalAlignment="Bottom">
 
-                                <glisse:GlassLayer
-                                    x:Name="PART_Material"
-                                    BlurAmount="{ThemeResource GlisseSheetBlur}"
+                                <!-- Outside the clipped grid below: a shadow lives
+                                     wholly beyond the card's outline, which is
+                                     exactly what a rounded panel cuts away. -->
+                                <glisse:GlassShadow
+                                    x:Name="CardShadow"
                                     CornerRadius="{TemplateBinding CornerRadius}"
-                                    Saturation="{ThemeResource GlisseGlassSaturation}"
-                                    Tint="{ThemeResource GlisseGlassRegularColor}"
-                                    Variant="Regular" />
+                                    Color="{ThemeResource GlisseShadowColor}" />
 
-                                <Border
-                                    x:Name="CardRim"
-                                    BorderBrush="{ThemeResource GlisseRimBrush}"
-                                    BorderThickness="{ThemeResource GlisseRimThickness}"
-                                    CornerRadius="{TemplateBinding CornerRadius}"
-                                    IsHitTestVisible="False"
-                                    Opacity="{ThemeResource GlisseRimShine}" />
+                                <Grid x:Name="CardClip" CornerRadius="{TemplateBinding CornerRadius}">
 
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
+                                    <glisse:GlassLayer
+                                        x:Name="PART_Material"
+                                        BlurAmount="{ThemeResource GlisseSheetBlur}"
+                                        CornerRadius="{TemplateBinding CornerRadius}"
+                                        Saturation="{ThemeResource GlisseGlassSaturation}"
+                                        Tint="{ThemeResource GlisseGlassRegularColor}"
+                                        Variant="Regular" />
 
-                                    <!-- The bar is the grip: the drag lives
-                                         here, not on the body, so the body can
-                                         keep its own scrolling. -->
-                                    <StackPanel
-                                        x:Name="PART_Bar"
-                                        Grid.Row="0"
-                                        Padding="10,6,10,0"
-                                        Background="Transparent">
+                                    <Border
+                                        x:Name="CardRim"
+                                        BorderBrush="{ThemeResource GlissePaneRimBrush}"
+                                        BorderThickness="{ThemeResource GlisseRimThickness}"
+                                        CornerRadius="{TemplateBinding CornerRadius}"
+                                        IsHitTestVisible="False"
+                                        Opacity="{ThemeResource GlisseRimShine}" />
 
-                                        <Button x:Name="PART_Handle" Style="{StaticResource GlisseSheetHandleStyle}" />
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
 
-                                        <Grid MinHeight="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
+                                        <!-- The bar is the grip: the drag lives
+                                             here, not on the body, so the body can
+                                             keep its own scrolling. -->
+                                        <StackPanel
+                                            x:Name="PART_Bar"
+                                            Grid.Row="0"
+                                            Padding="10,6,10,0"
+                                            Background="Transparent">
 
-                                            <ContentControl
-                                                Grid.Column="1"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                Content="{TemplateBinding Title}"
-                                                FontSize="{ThemeResource GlisseFontSizeTitle}"
-                                                FontWeight="SemiBold"
-                                                Foreground="{TemplateBinding Foreground}"
-                                                Style="{StaticResource GlisseSlotStyle}" />
+                                            <Button x:Name="PART_Handle" Style="{StaticResource GlisseSheetHandleStyle}" />
 
-                                            <ContentControl
-                                                Grid.Column="2"
-                                                VerticalAlignment="Center"
-                                                Content="{TemplateBinding Action}"
-                                                Style="{StaticResource GlisseSlotStyle}" />
+                                            <Grid MinHeight="30">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
 
-                                            <controls:Button
-                                                x:Name="PART_CloseButton"
-                                                Grid.Column="2"
-                                                VerticalAlignment="Center"
-                                                AutomationProperties.Name="Close"
-                                                Size="Small"
-                                                ToolTipService.ToolTip="Close">
-                                                <controls:Button.Icon>
-                                                    <FontIcon FontSize="12" Glyph="&#xE711;" />
-                                                </controls:Button.Icon>
-                                            </controls:Button>
+                                                <ContentControl
+                                                    Grid.Column="1"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Content="{TemplateBinding Title}"
+                                                    FontSize="{ThemeResource GlisseFontSizeTitle}"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{TemplateBinding Foreground}"
+                                                    Style="{StaticResource GlisseSlotStyle}" />
 
-                                        </Grid>
-                                    </StackPanel>
+                                                <ContentControl
+                                                    Grid.Column="2"
+                                                    VerticalAlignment="Center"
+                                                    Content="{TemplateBinding Action}"
+                                                    Style="{StaticResource GlisseSlotStyle}" />
 
-                                    <ScrollViewer
-                                        Grid.Row="1"
-                                        HorizontalScrollBarVisibility="Disabled"
-                                        VerticalScrollBarVisibility="Auto">
-                                        <ContentPresenter
-                                            Padding="20,16,20,20"
-                                            Content="{TemplateBinding Content}"
-                                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                                            FontSize="{TemplateBinding FontSize}"
-                                            Foreground="{TemplateBinding Foreground}" />
-                                    </ScrollViewer>
+                                                <controls:Button
+                                                    x:Name="PART_CloseButton"
+                                                    Grid.Column="2"
+                                                    VerticalAlignment="Center"
+                                                    AutomationProperties.Name="Close"
+                                                    Size="Small"
+                                                    ToolTipService.ToolTip="Close">
+                                                    <controls:Button.Icon>
+                                                        <FontIcon FontSize="12" Glyph="&#xE711;" />
+                                                    </controls:Button.Icon>
+                                                </controls:Button>
 
+                                            </Grid>
+                                        </StackPanel>
+
+                                        <ScrollViewer
+                                            Grid.Row="1"
+                                            HorizontalScrollBarVisibility="Disabled"
+                                            VerticalScrollBarVisibility="Auto">
+                                            <ContentPresenter
+                                                Padding="20,16,20,20"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                FontSize="{TemplateBinding FontSize}"
+                                                Foreground="{TemplateBinding Foreground}" />
+                                        </ScrollViewer>
+
+                                    </Grid>
                                 </Grid>
                             </Grid>
                         </Grid>

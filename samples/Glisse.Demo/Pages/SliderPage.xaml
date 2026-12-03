@@ -1,0 +1,93 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.SliderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="A slider"
+            Description="Drag the knob, or press anywhere on the rail. The arrow keys step it, Page Up and Page Down move ten steps, and Home and End go to the ends.">
+            <StackPanel Width="340" Spacing="16">
+                <glisse:Slider
+                    x:Name="Demo"
+                    AutomationProperties.Name="Example slider"
+                    Value="40"
+                    ValueChanged="OnValueChanged" />
+                <TextBlock
+                    x:Name="Readout"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Value: 40" />
+            </StackPanel>
+
+            <shell:ControlExample.Options>
+                <StackPanel Spacing="14">
+                    <shell:OptionField Label="Step">
+                        <glisse:Select
+                            x:Name="StepPicker"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="Step"
+                            Size="Small"
+                            Value="1"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="1" Value="1" />
+                            <glisse:GlisseItem Label="5" Value="5" />
+                            <glisse:GlisseItem Label="10" Value="10" />
+                            <glisse:GlisseItem Label="25" Value="25" />
+                        </glisse:Select>
+                    </shell:OptionField>
+                    <shell:OptionToggle x:Name="DisabledOption" Label="Disabled" Toggled="OnToggled" />
+                </StackPanel>
+            </shell:ControlExample.Options>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Ranges"
+            Title="A range of its own"
+            Description="Minimum, Maximum and Step can be anything. Steps are counted from the minimum, so a range that does not start at zero still lands on whole steps.">
+            <StackPanel Width="340" Spacing="22">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon
+                        FontSize="14"
+                        Foreground="{ThemeResource GlisseForegroundBrush}"
+                        Glyph="&#xE992;" />
+                    <glisse:Slider
+                        Grid.Column="1"
+                        AutomationProperties.Name="Volume"
+                        Maximum="1"
+                        Step="0.01"
+                        Value="0.6" />
+                    <FontIcon
+                        Grid.Column="2"
+                        FontSize="14"
+                        Foreground="{ThemeResource GlisseForegroundBrush}"
+                        Glyph="&#xE995;" />
+                </Grid>
+                <StackPanel Spacing="8">
+                    <TextBlock
+                        x:Name="Temperature"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Temperature: 20.5 degrees" />
+                    <glisse:Slider
+                        AutomationProperties.Name="Temperature"
+                        Maximum="28"
+                        Minimum="16"
+                        Step="0.5"
+                        Value="20.5"
+                        ValueChanged="OnTemperatureChanged" />
+                </StackPanel>
+            </StackPanel>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,111 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls">
+
+    <StackPanel Spacing="30">
+
+        <TextBlock Style="{StaticResource DemoPageTitleStyle}" Text="Settings" />
+
+        <StackPanel Spacing="12">
+            <TextBlock Style="{StaticResource DemoExampleTitleStyle}" Text="Appearance" />
+            <Border Padding="22,6,22,6" Style="{StaticResource DemoCardStyle}">
+                <StackPanel>
+
+                    <Grid Padding="0,14,0,14" ColumnSpacing="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Style="{StaticResource DemoBodyStyle}"
+                                Text="Theme" />
+                            <TextBlock Style="{StaticResource DemoExampleNoteStyle}" Text="Every colour in the library is a theme resource, so the whole window changes at once." />
+                        </StackPanel>
+                        <glisse:SegmentedControl
+                            x:Name="ThemePicker"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="Theme"
+                            ValueChanged="OnThemePicked">
+                            <glisse:GlisseItem Label="System" Value="Default" />
+                            <glisse:GlisseItem Label="Light" Value="Light" />
+                            <glisse:GlisseItem Label="Dark" Value="Dark" />
+                        </glisse:SegmentedControl>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource GlisseSeparatorBrush}" />
+
+                    <Grid Padding="0,14,0,14" ColumnSpacing="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Style="{StaticResource DemoBodyStyle}"
+                                Text="Backdrop" />
+                            <TextBlock
+                                x:Name="SceneNote"
+                                Style="{StaticResource DemoExampleNoteStyle}"
+                                Text="The picture every stage opens on. The swatches in the corner of a stage change that one stage." />
+                        </StackPanel>
+                        <StackPanel
+                            x:Name="ScenePicker"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="8" />
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="12">
+            <TextBlock Style="{StaticResource DemoExampleTitleStyle}" Text="About" />
+            <Border Padding="22,20,22,20" Style="{StaticResource DemoCardStyle}">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="2">
+                        <TextBlock
+                            FontWeight="SemiBold"
+                            Style="{StaticResource DemoBodyStyle}"
+                            Text="Glisse for WinUI 3" />
+                        <TextBlock x:Name="VersionText" Style="{StaticResource DemoExampleNoteStyle}" />
+                    </StackPanel>
+                    <TextBlock
+                        MaxWidth="680"
+                        HorizontalAlignment="Left"
+                        Style="{StaticResource DemoExampleNoteStyle}"
+                        Text="A port of Glisse, the Liquid Glass component library for the web, to WinUI 3 and the Windows App SDK. The glass is drawn by the compositor: a backdrop brush, blurred, saturated and tinted, with a rim lit along its edge. The pictures behind the stages are drawn in XAML shapes; none of them is a photograph, and none of them is anyone else's." />
+                    <StackPanel
+                        Margin="0,4,0,0"
+                        Orientation="Horizontal"
+                        Spacing="10">
+                        <glisse:Button
+                            Click="OnOpenRepository"
+                            Content="This project on GitHub"
+                            Variant="Filled">
+                            <glisse:Button.Icon>
+                                <FontIcon Glyph="&#xE8A7;" />
+                            </glisse:Button.Icon>
+                        </glisse:Button>
+                        <glisse:Button
+                            Click="OnOpenOriginal"
+                            Content="The web original"
+                            Tint="{ThemeResource GlisseFillBrush}">
+                            <glisse:Button.Icon>
+                                <FontIcon Glyph="&#xE774;" />
+                            </glisse:Button.Icon>
+                        </glisse:Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+    </StackPanel>
+</UserControl>

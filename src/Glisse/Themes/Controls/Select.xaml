@@ -39,14 +39,14 @@
         <Setter Property="Foreground" Value="{ThemeResource GlisseForegroundBrush}" />
         <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
         <Setter Property="FontSize" Value="{ThemeResource GlisseFontSizeMedium}" />
-        <Setter Property="Padding" Value="10,7,10,7" />
+        <Setter Property="Padding" Value="12,6,10,6" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="UseSystemFocusVisuals" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:ListRow">
-                    <Grid x:Name="Root" Background="Transparent" CornerRadius="8">
+                    <Grid x:Name="Root" MinHeight="32" Background="Transparent" CornerRadius="14">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -70,6 +70,14 @@
                                 </VisualState>
                                 <VisualState x:Name="WithIcon" />
                             </VisualStateGroup>
+                            <VisualStateGroup x:Name="HighlightStates">
+                                <VisualState x:Name="NotHighlighted" />
+                                <VisualState x:Name="Highlighted">
+                                    <VisualState.Setters>
+                                        <Setter Target="Mark.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">
@@ -91,19 +99,29 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
 
+                        <!-- Where the keyboard is. Its own layer, so the row
+                             under the pointer and the row under the keyboard
+                             never fight over one opacity. -->
+                        <Border
+                            x:Name="Mark"
+                            Grid.ColumnSpan="3"
+                            Background="{ThemeResource GlisseHighlightBrush}"
+                            CornerRadius="14"
+                            Opacity="0" />
+
                         <Border
                             x:Name="Hover"
                             Grid.ColumnSpan="3"
-                            Background="{ThemeResource GlisseSelectionBrush}"
-                            CornerRadius="8"
+                            Background="{ThemeResource GlisseHighlightBrush}"
+                            CornerRadius="14"
                             Opacity="0" />
 
                         <ContentControl
                             x:Name="IconPresenter"
                             Grid.Column="0"
-                            Width="16"
-                            Height="16"
-                            Margin="8,0,6,0"
+                            Width="18"
+                            Height="18"
+                            Margin="12,0,-2,0"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Icon}"
                             Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
@@ -120,7 +138,7 @@
                         <FontIcon
                             x:Name="Tick"
                             Grid.Column="2"
-                            Margin="4,0,10,0"
+                            Margin="4,0,12,0"
                             VerticalAlignment="Center"
                             FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                             FontSize="12"
@@ -156,6 +174,12 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
 
+                        <!-- First, so it is under the glass: what the card
+                             casts on the page. css: 0 12px 40px lg-shadow -->
+                        <glisse:GlassShadow
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Color="{ThemeResource GlisseShadowColor}" />
+
                         <!-- A card that opens over the page is Regular glass:
                              it has to be readable over whatever it lands on. -->
                         <glisse:GlassLayer
@@ -165,14 +189,14 @@
                             Variant="Regular" />
 
                         <Border
-                            BorderBrush="{ThemeResource GlisseRimBrush}"
+                            BorderBrush="{ThemeResource GlissePaneRimBrush}"
                             BorderThickness="{ThemeResource GlisseRimThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}"
                             IsHitTestVisible="False"
                             Opacity="{ThemeResource GlisseRimShine}" />
 
                         <ScrollViewer
-                            Margin="4"
+                            Margin="6"
                             HorizontalScrollBarVisibility="Disabled"
                             VerticalScrollBarVisibility="Auto">
                             <StackPanel x:Name="PART_Rows" />
@@ -207,6 +231,10 @@
         <Setter Property="MinWidth" Value="120" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:Select">
@@ -245,9 +273,12 @@
 
                         <!-- The whole surface is the trigger, so the chevron
                              needs no hit target of its own. -->
+                        <!-- Raw: the Select is the combo box a screen reader
+                             meets; this is the part of it that takes the press. -->
                         <Button
                             x:Name="PART_Trigger"
                             Padding="{TemplateBinding Padding}"
+                            AutomationProperties.AccessibilityView="Raw"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Stretch"
                             VerticalAlignment="Stretch"

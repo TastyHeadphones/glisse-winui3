@@ -40,6 +40,11 @@ public partial class Glass : ContentControl
     public Glass()
     {
         DefaultStyleKey = typeof(Glass);
+
+        // The variant's tint is read from the theme in code, so it is read
+        // again when the theme the pane is drawn in changes.
+        Loaded += (_, _) => ApplyMaterial();
+        ActualThemeChanged += (_, _) => ApplyMaterial();
     }
 
     public static readonly DependencyProperty VariantProperty = DependencyProperty.Register(

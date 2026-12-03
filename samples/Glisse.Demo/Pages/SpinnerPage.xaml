@@ -1,0 +1,86 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.SpinnerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Sizes"
+            Title="Three sizes"
+            Description="16, 20 and 32 px. The spokes take the colour of the text around them, so a spinner needs no styling to sit in a sentence or a button.">
+            <StackPanel Orientation="Horizontal" Spacing="40">
+                <StackPanel Spacing="10">
+                    <glisse:Spinner
+                        Height="32"
+                        HorizontalAlignment="Center"
+                        AutomationProperties.Name="Small spinner"
+                        Size="Small" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Small" />
+                </StackPanel>
+                <StackPanel Spacing="10">
+                    <glisse:Spinner
+                        Height="32"
+                        HorizontalAlignment="Center"
+                        AutomationProperties.Name="Medium spinner"
+                        Size="Medium" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Medium" />
+                </StackPanel>
+                <StackPanel Spacing="10">
+                    <glisse:Spinner
+                        Height="32"
+                        HorizontalAlignment="Center"
+                        AutomationProperties.Name="Large spinner"
+                        Size="Large" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Large" />
+                </StackPanel>
+            </StackPanel>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="InPlace"
+            Title="Where the waiting is"
+            Description="Beside the words that say what is happening, or inside the button that started it. A button's IsLoading puts a spinner in the icon's place and stops it taking presses.">
+            <StackPanel Spacing="20">
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="10">
+                    <glisse:Spinner
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Syncing"
+                        Size="Small" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Syncing 128 photos" />
+                </StackPanel>
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="12">
+                    <glisse:Button
+                        Content="Saving"
+                        IsLoading="True"
+                        Variant="Filled" />
+                    <glisse:Button Content="Loading" IsLoading="True" />
+                </StackPanel>
+            </StackPanel>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

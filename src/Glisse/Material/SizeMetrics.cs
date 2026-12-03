@@ -28,7 +28,7 @@ internal readonly record struct SizeMetrics(
 {
     internal static readonly SizeMetrics Small = new(
         Height: 28,
-        Padding: new Thickness(10, 0, 10, 0),
+        Padding: new Thickness(12, 0, 12, 0),
         CornerRadius: new CornerRadius(14),
         FontSize: 13,
         IconSize: 14,
@@ -38,15 +38,15 @@ internal readonly record struct SizeMetrics(
         Height: 32,
         Padding: new Thickness(14, 0, 14, 0),
         CornerRadius: new CornerRadius(16),
-        FontSize: 14,
+        FontSize: 13,
         IconSize: 16,
         Gap: 6);
 
     internal static readonly SizeMetrics Large = new(
         Height: 40,
-        Padding: new Thickness(18, 0, 18, 0),
+        Padding: new Thickness(16, 0, 16, 0),
         CornerRadius: new CornerRadius(20),
-        FontSize: 15,
+        FontSize: 14,
         IconSize: 18,
         Gap: 8);
 
@@ -77,9 +77,7 @@ internal readonly record struct SizeMetrics(
     /// </summary>
     internal static GlisseSize InheritedSize(FrameworkElement control)
     {
-        for (var node = VisualTreeHelper.GetParent(control);
-             node is not null;
-             node = VisualTreeHelper.GetParent(node))
+        for (var node = Up(control); node is not null; node = Up(node))
         {
             if (node is ISizeScope scope && scope.ScopeSize != GlisseSize.Inherit)
             {
@@ -88,5 +86,17 @@ internal readonly record struct SizeMetrics(
         }
 
         return GlisseSize.Medium;
+    }
+
+    /// <summary>
+    /// One step towards the root. The visual tree stops at the top of a popup:
+    /// what a popup shows is drawn in a layer of its own and has no visual
+    /// parent. Its logical parent is the popup, though, and the popup is in
+    /// the template of the control that owns it - which is the way from a
+    /// button inside a Modal up to the Modal.
+    /// </summary>
+    private static DependencyObject? Up(DependencyObject node)
+    {
+        return VisualTreeHelper.GetParent(node) ?? (node as FrameworkElement)?.Parent;
     }
 }

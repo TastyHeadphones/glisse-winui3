@@ -23,6 +23,10 @@
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:Glass">
@@ -50,6 +54,16 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
 
+                        <!-- 0. What the pane casts on the page. In the light
+                             theme a pane is lifted by a hair: css 0 1px 3px
+                             lg-drop. In the dark one the token is clear. -->
+                        <glisse:GlassShadow
+                            x:Name="PART_Shadow"
+                            BlurRadius="{ThemeResource GlisseDropBlur}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            OffsetY="{ThemeResource GlisseDropOffset}"
+                            Color="{ThemeResource GlisseDropColor}" />
+
                         <!-- 1. The material: the frosted, tinted, optionally
                              magnified backdrop. Configured from code so the
                              Brush-typed Tint can be resolved against the theme. -->
@@ -69,10 +83,12 @@
                             IsHitTestVisible="False"
                             Opacity="{ThemeResource GlisseGlassDispersion}" />
 
-                        <!-- 2b. The rim: lit along the top edge, shadowed below. -->
+                        <!-- 2b. The rim. A pane is lit across its top-left and
+                             bottom-right corners, and falls back to a hairline
+                             at the other two. -->
                         <Border
                             x:Name="Rim"
-                            BorderBrush="{ThemeResource GlisseRimBrush}"
+                            BorderBrush="{ThemeResource GlissePaneRimBrush}"
                             BorderThickness="{ThemeResource GlisseRimThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}"
                             IsHitTestVisible="False"

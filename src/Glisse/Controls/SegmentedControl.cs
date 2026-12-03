@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Markup;
@@ -26,6 +27,7 @@ public partial class SegmentedControl : Control
     private Panel? _segments;
     private FrameworkElement? _thumb;
     private SlidingThumb? _slider;
+    private double _naturalWidth;
 
     public SegmentedControl()
     {
@@ -128,6 +130,7 @@ public partial class SegmentedControl : Control
         foreach (var child in _segments.Children.OfType<SegmentButton>())
         {
             child.Click -= OnSegmentClick;
+            child.SizeChanged -= OnSegmentSizeChanged;
         }
 
         _segments.Children.Clear();
@@ -147,8 +150,11 @@ public partial class SegmentedControl : Control
             };
 
             segment.Click += OnSegmentClick;
+            segment.SizeChanged += OnSegmentSizeChanged;
             _segments.Children.Add(segment);
         }
+
+        EqualiseWidths(metrics);
 
         // The first segment is chosen when nothing is, which keeps the thumb on
         // screen; the web library allows a null value, so only default when the
@@ -160,6 +166,84 @@ public partial class SegmentedControl : Control
         }
 
         UpdateSelection(animate: false);
+    }
+
+    /// <summary>
+    /// Gives every segment the width of the widest, as the web library does
+    /// with one fixed tab width. Two things depend on it: the thumb is one
+    /// shape slid from segment to segment rather than stretched to each, so its
+    /// round ends stay round; and the chosen label can be drawn a weight
+    /// heavier without nudging the labels beside it.
+    /// </summary>
+    private void EqualiseWidths(SizeMetrics metrics)
+    {
+        if (_segments is null)
+        {
+            return;
+        }
+
+        var segments = _segments.Children.OfType<SegmentButton>().ToList();
+        var widest = 0d;
+
+        foreach (var segment in segments)
+        {
+            segment.Width = double.NaN;
+            segment.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            widest = Math.Max(widest, segment.DesiredSize.Width);
+        }
+
+        // Two pixels of slack for the heavier weight of whichever is chosen.
+        _naturalWidth = Math.Max(Math.Ceiling(widest) + 2d, metrics.Height * 2d);
+
+        foreach (var segment in segments)
+        {
+            segment.Width = _naturalWidth;
+        }
+
+        InvalidateMeasure();
+    }
+
+    /// <summary>
+    /// A stretched control shares the width it is given equally between its
+    /// segments, as a segmented control across the top of a sheet does. Left
+    /// to its own size, every segment is as wide as the widest label.
+    /// </summary>
+    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
+    {
+        if (_segments is not null && _naturalWidth > 0)
+        {
+            var segments = _segments.Children.OfType<SegmentButton>().ToList();
+            var width = _naturalWidth;
+
+            if (HorizontalAlignment == HorizontalAlignment.Stretch
+                && segments.Count > 0
+                && !double.IsInfinity(availableSize.Width))
+            {
+                // The track is inset two pixels either side of the segments.
+                width = Math.Max(width, Math.Floor((availableSize.Width - 4d) / segments.Count));
+            }
+
+            foreach (var segment in segments)
+            {
+                if (Math.Abs(segment.Width - width) > 0.5)
+                {
+                    segment.Width = width;
+                }
+            }
+        }
+
+        return base.MeasureOverride(availableSize);
+    }
+
+    /// <summary>
+    /// A segment has been arranged, or re-arranged at a new width. The thumb is
+    /// placed from the chosen segment's arranged bounds, so this is the first
+    /// moment it can be, and the control's own size need not have changed.
+    /// </summary>
+    private void OnSegmentSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        _slider?.Invalidate();
+        SyncThumb(animate: false);
     }
 
     private void OnSegmentClick(object sender, RoutedEventArgs args)
@@ -248,7 +332,7 @@ public partial class SegmentedControl : Control
 }
 
 /// <summary>One segment. Internal chrome; not part of the public API.</summary>
-public partial class SegmentButton : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
+public partial class SegmentButton : Microsoft.UI.Xaml.Controls.Button
 {
     public SegmentButton()
     {
@@ -290,7 +374,7 @@ public partial class SegmentButton : Microsoft.UI.Xaml.Controls.Primitives.Butto
         return new SegmentButtonAutomationPeer(this);
     }
 
-    private sealed partial class SegmentButtonAutomationPeer : FrameworkElementAutomationPeer
+    private sealed partial class SegmentButtonAutomationPeer : ButtonAutomationPeer, ISelectionItemProvider
     {
         private readonly SegmentButton _owner;
 
@@ -298,6 +382,27 @@ public partial class SegmentButton : Microsoft.UI.Xaml.Controls.Primitives.Butto
             : base(owner)
         {
             _owner = owner;
+        }
+
+        public bool IsSelected => _owner.IsSelected;
+
+        public IRawElementProviderSimple? SelectionContainer => null;
+
+        public void AddToSelection() => Select();
+
+        public void RemoveFromSelection()
+        {
+            // One is always chosen; choosing another is what clears this one.
+        }
+
+        // Choosing a row is pressing it, so the two patterns share one path.
+        public void Select() => Invoke();
+
+        protected override object GetPatternCore(PatternInterface patternInterface)
+        {
+            return patternInterface == PatternInterface.SelectionItem
+                ? this
+                : base.GetPatternCore(patternInterface);
         }
 
         protected override AutomationControlType GetAutomationControlTypeCore()

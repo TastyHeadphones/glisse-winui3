@@ -1,7 +1,10 @@
 using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
 
 namespace Glisse.Controls;
 
@@ -43,6 +46,72 @@ public partial class ListRowPanel : Control
 
     private IReadOnlyList<GlisseItem> _pending = Array.Empty<GlisseItem>();
     private string? _pendingSelection;
+
+    /// <summary>
+    /// Lights the first row whenever the card is filled. A combobox sets it:
+    /// the keyboard stays in its field, and Enter takes the row that is lit.
+    /// </summary>
+    internal bool HighlightsFirst { get; set; }
+
+    /// <summary>The row the keyboard is on, when there is one.</summary>
+    internal GlisseItem? HighlightedItem =>
+        RowNavigation.Rows(_rows).OfType<ListRow>().FirstOrDefault(row => row.IsHighlighted)?.Item;
+
+    /// <summary>
+    /// Moves the lit row without moving keyboard focus, for a card whose
+    /// keyboard belongs to something else. True when the key was taken.
+    /// </summary>
+    internal bool MoveHighlight(VirtualKey key)
+    {
+        var rows = RowNavigation.Rows(_rows).OfType<ListRow>().ToList();
+        var next = RowNavigation.Step(rows.FindIndex(row => row.IsHighlighted), rows.Count, key);
+
+        if (next < 0)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < rows.Count; index++)
+        {
+            rows[index].IsHighlighted = index == next;
+        }
+
+        rows[next].StartBringIntoView();
+        return true;
+    }
+
+    /// <summary>
+    /// Hands the keyboard to the card: to the chosen row when there is one, so
+    /// the list opens on the current choice, and otherwise to the card itself,
+    /// from where the first arrow lands on the first row.
+    /// </summary>
+    internal void TakeFocus()
+    {
+        var chosen = RowNavigation.Rows(_rows).OfType<ListRow>().FirstOrDefault(row => row.IsSelected);
+
+        if (chosen is not null)
+        {
+            chosen.Focus(FocusState.Keyboard);
+            chosen.StartBringIntoView();
+            return;
+        }
+
+        Focus(FocusState.Programmatic);
+    }
+
+    /// <remarks>
+    /// Taken on the way down, before the scroller inside the card sees the
+    /// arrows and spends them on scrolling.
+    /// </remarks>
+    protected override void OnPreviewKeyDown(KeyRoutedEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+
+        if (!e.Handled && RowNavigation.MoveFocus(_rows, e.Key))
+        {
+            e.Handled = true;
+        }
+    }
 
     /// <summary>Fills the card. Safe to call before the template is applied.</summary>
     internal void SetItems(IEnumerable<GlisseItem> items, string? selectedValue)
@@ -88,6 +157,12 @@ public partial class ListRowPanel : Control
             _rows.Children.Add(row);
         }
 
+        if (HighlightsFirst
+            && RowNavigation.Rows(_rows).OfType<ListRow>().FirstOrDefault() is { } first)
+        {
+            first.IsHighlighted = true;
+        }
+
         VisualStateManager.GoToState(this, _pending.Count == 0 ? "Empty" : "HasItems", false);
     }
 
@@ -101,7 +176,7 @@ public partial class ListRowPanel : Control
 }
 
 /// <summary>One row in a popped-up list. Internal chrome.</summary>
-public partial class ListRow : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
+public partial class ListRow : Microsoft.UI.Xaml.Controls.Button
 {
     public ListRow()
     {
@@ -132,6 +207,22 @@ public partial class ListRow : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
         set => SetValue(IconProperty, value);
     }
 
+    public static readonly DependencyProperty IsHighlightedProperty = DependencyProperty.Register(
+        nameof(IsHighlighted),
+        typeof(bool),
+        typeof(ListRow),
+        new PropertyMetadata(false, OnVisualChanged));
+
+    /// <summary>
+    /// The row the keyboard is on. It follows keyboard focus, and a card whose
+    /// keyboard stays elsewhere sets it directly.
+    /// </summary>
+    public bool IsHighlighted
+    {
+        get => (bool)GetValue(IsHighlightedProperty);
+        set => SetValue(IsHighlightedProperty, value);
+    }
+
     internal GlisseItem? Item { get; set; }
 
     private static void OnVisualChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -145,10 +236,25 @@ public partial class ListRow : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
         UpdateStates();
     }
 
+    protected override void OnGotFocus(RoutedEventArgs e)
+    {
+        base.OnGotFocus(e);
+
+        // A press also focuses the row, and a press already shows as one.
+        IsHighlighted = FocusState is FocusState.Keyboard or FocusState.Programmatic;
+    }
+
+    protected override void OnLostFocus(RoutedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        IsHighlighted = false;
+    }
+
     private void UpdateStates()
     {
         VisualStateManager.GoToState(this, IsSelected ? "Selected" : "Unselected", true);
         VisualStateManager.GoToState(this, Icon is null ? "NoIcon" : "WithIcon", true);
+        VisualStateManager.GoToState(this, IsHighlighted ? "Highlighted" : "NotHighlighted", true);
     }
 
     protected override AutomationPeer OnCreateAutomationPeer()
@@ -156,7 +262,7 @@ public partial class ListRow : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
         return new ListRowAutomationPeer(this);
     }
 
-    private sealed partial class ListRowAutomationPeer : FrameworkElementAutomationPeer
+    private sealed partial class ListRowAutomationPeer : ButtonAutomationPeer, ISelectionItemProvider
     {
         private readonly ListRow _owner;
 
@@ -164,6 +270,27 @@ public partial class ListRow : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
             : base(owner)
         {
             _owner = owner;
+        }
+
+        public bool IsSelected => _owner.IsSelected;
+
+        public IRawElementProviderSimple? SelectionContainer => null;
+
+        public void AddToSelection() => Select();
+
+        public void RemoveFromSelection()
+        {
+            // One is always chosen; choosing another is what clears this one.
+        }
+
+        // Choosing a row is pressing it, so the two patterns share one path.
+        public void Select() => Invoke();
+
+        protected override object GetPatternCore(PatternInterface patternInterface)
+        {
+            return patternInterface == PatternInterface.SelectionItem
+                ? this
+                : base.GetPatternCore(patternInterface);
         }
 
         protected override AutomationControlType GetAutomationControlTypeCore()

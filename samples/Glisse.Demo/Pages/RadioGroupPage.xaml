@@ -1,0 +1,65 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.RadioGroupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="One of a few"
+            Description="The group owns the choice: set Value, or listen for ValueChanged. The arrow keys move the selection, as they do in any radio group.">
+            <StackPanel Spacing="16">
+                <glisse:RadioGroup
+                    x:Name="Demo"
+                    AutomationProperties.Name="Density"
+                    Value="comfortable"
+                    ValueChanged="OnValueChanged">
+                    <glisse:GlisseItem Label="Compact" Value="compact" />
+                    <glisse:GlisseItem Label="Comfortable" Value="comfortable" />
+                    <glisse:GlisseItem Label="Spacious" Value="spacious" />
+                </glisse:RadioGroup>
+                <TextBlock
+                    x:Name="Readout"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Value: comfortable" />
+            </StackPanel>
+
+            <shell:ControlExample.Options>
+                <StackPanel Spacing="14">
+                    <shell:OptionField Label="Orientation">
+                        <glisse:Select
+                            x:Name="OrientationPicker"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="Orientation"
+                            Size="Small"
+                            Value="Vertical"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="Vertical" Value="Vertical" />
+                            <glisse:GlisseItem Label="Horizontal" Value="Horizontal" />
+                        </glisse:Select>
+                    </shell:OptionField>
+                    <shell:OptionToggle x:Name="DisabledOption" Label="Disabled" Toggled="OnToggled" />
+                </StackPanel>
+            </shell:ControlExample.Options>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Partial"
+            Title="With an option that cannot be chosen"
+            Description="An item's IsEnabled takes that one option out of play - it is dimmed, and the arrow keys step over it.">
+            <glisse:RadioGroup AutomationProperties.Name="Plan" Value="pro">
+                <glisse:GlisseItem Label="Free" Value="free" />
+                <glisse:GlisseItem Label="Pro" Value="pro" />
+                <glisse:GlisseItem
+                    IsEnabled="False"
+                    Label="Enterprise (ask us)"
+                    Value="enterprise" />
+            </glisse:RadioGroup>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

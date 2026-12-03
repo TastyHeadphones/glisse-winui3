@@ -29,11 +29,11 @@
                         <glisse:GlassLayer
                             BlurAmount="{ThemeResource GlisseBlur}"
                             CornerRadius="3"
-                            Tint="{ThemeResource GlisseGlassColor}"
+                            Tint="{ThemeResource GlisseGlassClearColor}"
                             Variant="Control" />
 
                         <Border
-                            Background="{ThemeResource GlisseOffBrush}"
+                            Background="{ThemeResource GlisseRailBrush}"
                             CornerRadius="3"
                             IsHitTestVisible="False" />
 
@@ -57,13 +57,6 @@
                                 Visibility="Collapsed" />
 
                         </Grid>
-
-                        <Border
-                            BorderBrush="{ThemeResource GlisseRimBrush}"
-                            BorderThickness="{ThemeResource GlisseRimThickness}"
-                            CornerRadius="3"
-                            IsHitTestVisible="False"
-                            Opacity="{ThemeResource GlisseRimShine}" />
 
                     </Grid>
                 </ControlTemplate>

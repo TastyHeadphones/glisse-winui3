@@ -1,0 +1,87 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.ComboboxPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="Type to narrow, then pick"
+            Description="The list opens as soon as there is something typed and shows only what matches. Down opens it without typing; Enter takes the first match."
+            StageMinHeight="300">
+            <StackPanel
+                Width="300"
+                VerticalAlignment="Top"
+                Spacing="14">
+                <glisse:Combobox
+                    x:Name="Demo"
+                    AutomationProperties.Name="Country"
+                    PlaceholderText="Choose a country"
+                    ValueChanged="OnValueChanged">
+                    <glisse:GlisseItem Label="Argentina" Value="ar" />
+                    <glisse:GlisseItem Label="Australia" Value="au" />
+                    <glisse:GlisseItem Label="Brazil" Value="br" />
+                    <glisse:GlisseItem Label="Canada" Value="ca" />
+                    <glisse:GlisseItem Label="France" Value="fr" />
+                    <glisse:GlisseItem Label="Germany" Value="de" />
+                    <glisse:GlisseItem Label="Japan" Value="jp" />
+                    <glisse:GlisseItem Label="New Zealand" Value="nz" />
+                </glisse:Combobox>
+                <TextBlock
+                    x:Name="Readout"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Value: (none)" />
+            </StackPanel>
+
+            <shell:ControlExample.Options>
+                <StackPanel Spacing="14">
+                    <shell:OptionField Label="Size">
+                        <glisse:Select
+                            x:Name="SizePicker"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="Size"
+                            Size="Small"
+                            Value="Medium"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="Small" Value="Small" />
+                            <glisse:GlisseItem Label="Medium" Value="Medium" />
+                            <glisse:GlisseItem Label="Large" Value="Large" />
+                        </glisse:Select>
+                    </shell:OptionField>
+                    <shell:OptionToggle x:Name="DisabledOption" Label="Disabled" Toggled="OnToggled" />
+                </StackPanel>
+            </shell:ControlExample.Options>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Extras"
+            Title="An icon, and a word for when nothing matches"
+            Description="Icon sits in the field. EmptyContent is what the list shows when the typed text matches nothing - try typing a z."
+            StageMinHeight="260">
+            <glisse:Combobox
+                Width="300"
+                VerticalAlignment="Top"
+                AutomationProperties.Name="Assignee"
+                PlaceholderText="Assign to">
+                <glisse:Combobox.Icon>
+                    <FontIcon Glyph="&#xE77B;" />
+                </glisse:Combobox.Icon>
+                <glisse:Combobox.EmptyContent>
+                    <TextBlock
+                        Margin="12,8,12,8"
+                        Foreground="{ThemeResource GlisseSecondaryForegroundBrush}"
+                        Text="Nobody by that name" />
+                </glisse:Combobox.EmptyContent>
+                <glisse:GlisseItem Label="Ada Lovelace" Value="ada" />
+                <glisse:GlisseItem Label="Grace Hopper" Value="grace" />
+                <glisse:GlisseItem Label="Katherine Johnson" Value="katherine" />
+                <glisse:GlisseItem Label="Margaret Hamilton" Value="margaret" />
+            </glisse:Combobox>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

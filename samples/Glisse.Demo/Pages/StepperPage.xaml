@@ -1,0 +1,97 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.StepperPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="A stepper"
+            Description="Two halves of one capsule: one takes a step away and the other adds one. The arrow keys, and plus and minus, do the same from the keyboard.">
+            <StackPanel Spacing="14">
+                <glisse:Stepper
+                    x:Name="Demo"
+                    HorizontalAlignment="Center"
+                    AutomationProperties.Name="Guests"
+                    Maximum="10"
+                    Minimum="0"
+                    Value="2"
+                    ValueChanged="OnValueChanged" />
+                <TextBlock
+                    x:Name="Readout"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Value: 2" />
+            </StackPanel>
+
+            <shell:ControlExample.Options>
+                <StackPanel Spacing="14">
+                    <shell:OptionField Label="Size">
+                        <glisse:Select
+                            x:Name="SizePicker"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="Size"
+                            Size="Small"
+                            Value="Medium"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="Small" Value="Small" />
+                            <glisse:GlisseItem Label="Medium" Value="Medium" />
+                            <glisse:GlisseItem Label="Large" Value="Large" />
+                        </glisse:Select>
+                    </shell:OptionField>
+                    <shell:OptionField Label="Step">
+                        <glisse:Select
+                            x:Name="StepPicker"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="Step"
+                            Size="Small"
+                            Value="1"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="1" Value="1" />
+                            <glisse:GlisseItem Label="2" Value="2" />
+                            <glisse:GlisseItem Label="5" Value="5" />
+                        </glisse:Select>
+                    </shell:OptionField>
+                    <shell:OptionToggle x:Name="DisabledOption" Label="Disabled" Toggled="OnToggled" />
+                </StackPanel>
+            </shell:ControlExample.Options>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Limits"
+            Title="At its limits"
+            Description="The half that has nowhere left to go dims and stops answering, while the other stays live.">
+            <StackPanel Orientation="Horizontal" Spacing="28">
+                <StackPanel Spacing="8">
+                    <glisse:Stepper
+                        AutomationProperties.Name="At the minimum"
+                        Maximum="5"
+                        Minimum="0"
+                        Value="0" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="At the minimum" />
+                </StackPanel>
+                <StackPanel Spacing="8">
+                    <glisse:Stepper
+                        AutomationProperties.Name="At the maximum"
+                        Maximum="5"
+                        Minimum="0"
+                        Value="5" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="At the maximum" />
+                </StackPanel>
+            </StackPanel>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

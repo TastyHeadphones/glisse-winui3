@@ -60,6 +60,10 @@
         <Setter Property="FontFamily" Value="{ThemeResource GlisseFontFamily}" />
         <Setter Property="CornerRadius" Value="{ThemeResource GlisseControlCornerRadiusMedium}" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:Stepper">

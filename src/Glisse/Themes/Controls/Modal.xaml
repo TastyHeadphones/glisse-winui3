@@ -64,98 +64,108 @@
                                 Margin="{ThemeResource GlisseModalInsetThickness}"
                                 MaxWidth="{ThemeResource GlisseModalWidth}"
                                 HorizontalAlignment="Stretch"
-                                VerticalAlignment="Center"
-                                CornerRadius="{TemplateBinding CornerRadius}">
+                                VerticalAlignment="Center">
 
-                                <glisse:GlassLayer
-                                    x:Name="PART_Material"
-                                    BlurAmount="{ThemeResource GlisseModalBlur}"
+                                <!-- Outside the clipped grid below: a shadow lives
+                                     wholly beyond the card's outline, which is
+                                     exactly what a rounded panel cuts away. -->
+                                <glisse:GlassShadow
+                                    x:Name="CardShadow"
                                     CornerRadius="{TemplateBinding CornerRadius}"
-                                    Saturation="{ThemeResource GlisseGlassSaturation}"
-                                    Tint="{ThemeResource GlisseGlassRegularColor}"
-                                    Variant="Regular" />
+                                    Color="{ThemeResource GlisseShadowColor}" />
 
-                                <Border
-                                    BorderBrush="{ThemeResource GlisseRimBrush}"
-                                    BorderThickness="{ThemeResource GlisseRimThickness}"
-                                    CornerRadius="{TemplateBinding CornerRadius}"
-                                    IsHitTestVisible="False"
-                                    Opacity="{ThemeResource GlisseRimShine}" />
+                                <Grid x:Name="CardClip" CornerRadius="{TemplateBinding CornerRadius}">
 
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
+                                    <glisse:GlassLayer
+                                        x:Name="PART_Material"
+                                        BlurAmount="{ThemeResource GlisseModalBlur}"
+                                        CornerRadius="{TemplateBinding CornerRadius}"
+                                        Saturation="{ThemeResource GlisseGlassSaturation}"
+                                        Tint="{ThemeResource GlisseGlassRegularColor}"
+                                        Variant="Regular" />
 
-                                    <!-- The body is declared before the header
-                                         so a press on Tab lands in the content
-                                         first, as the web library arranges. The
-                                         header is drawn over it, which is why
-                                         the body is padded clear of it. -->
-                                    <ScrollViewer
-                                        Grid.Row="0"
-                                        HorizontalScrollBarVisibility="Disabled"
-                                        VerticalScrollBarVisibility="Auto">
-                                        <ContentPresenter
-                                            x:Name="Body"
-                                            Padding="20,68,20,20"
-                                            Content="{TemplateBinding Content}"
-                                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                                            FontSize="{TemplateBinding FontSize}"
-                                            Foreground="{TemplateBinding Foreground}" />
-                                    </ScrollViewer>
+                                    <Border
+                                        BorderBrush="{ThemeResource GlissePaneRimBrush}"
+                                        BorderThickness="{ThemeResource GlisseRimThickness}"
+                                        CornerRadius="{TemplateBinding CornerRadius}"
+                                        IsHitTestVisible="False"
+                                        Opacity="{ThemeResource GlisseRimShine}" />
 
-                                    <Grid
-                                        x:Name="Header"
-                                        Grid.Row="0"
-                                        Height="48"
-                                        Padding="10,0,10,0"
-                                        VerticalAlignment="Top">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <!-- The body is declared before the header
+                                             so a press on Tab lands in the content
+                                             first, as the web library arranges. The
+                                             header is drawn over it, which is why
+                                             the body is padded clear of it. -->
+                                        <ScrollViewer
+                                            Grid.Row="0"
+                                            HorizontalScrollBarVisibility="Disabled"
+                                            VerticalScrollBarVisibility="Auto">
+                                            <ContentPresenter
+                                                x:Name="Body"
+                                                Padding="20,68,20,20"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                FontSize="{TemplateBinding FontSize}"
+                                                Foreground="{TemplateBinding Foreground}" />
+                                        </ScrollViewer>
+
+                                        <Grid
+                                            x:Name="Header"
+                                            Grid.Row="0"
+                                            Height="48"
+                                            Padding="10,0,10,0"
+                                            VerticalAlignment="Top">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <ContentControl
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Content="{TemplateBinding Title}"
+                                                FontSize="{ThemeResource GlisseFontSizeSmall}"
+                                                FontWeight="Bold"
+                                                Foreground="{TemplateBinding Foreground}"
+                                                Style="{StaticResource GlisseSlotStyle}" />
+
+                                            <ContentControl
+                                                Grid.Column="2"
+                                                VerticalAlignment="Center"
+                                                Content="{TemplateBinding Action}"
+                                                Style="{StaticResource GlisseSlotStyle}" />
+
+                                            <controls:Button
+                                                x:Name="PART_CloseButton"
+                                                Grid.Column="2"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.Name="Close"
+                                                Size="Small"
+                                                ToolTipService.ToolTip="Close">
+                                                <controls:Button.Icon>
+                                                    <FontIcon FontSize="12" Glyph="&#xE711;" />
+                                                </controls:Button.Icon>
+                                            </controls:Button>
+
+                                        </Grid>
 
                                         <ContentControl
-                                            Grid.Column="1"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Content="{TemplateBinding Title}"
-                                            FontSize="{ThemeResource GlisseFontSizeSmall}"
-                                            FontWeight="Bold"
-                                            Foreground="{TemplateBinding Foreground}"
+                                            x:Name="FooterPresenter"
+                                            Grid.Row="1"
+                                            Padding="20,0,20,20"
+                                            HorizontalAlignment="Right"
+                                            Content="{TemplateBinding Footer}"
                                             Style="{StaticResource GlisseSlotStyle}" />
-
-                                        <ContentControl
-                                            Grid.Column="2"
-                                            VerticalAlignment="Center"
-                                            Content="{TemplateBinding Action}"
-                                            Style="{StaticResource GlisseSlotStyle}" />
-
-                                        <controls:Button
-                                            x:Name="PART_CloseButton"
-                                            Grid.Column="2"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.Name="Close"
-                                            Size="Small"
-                                            ToolTipService.ToolTip="Close">
-                                            <controls:Button.Icon>
-                                                <FontIcon FontSize="12" Glyph="&#xE711;" />
-                                            </controls:Button.Icon>
-                                        </controls:Button>
 
                                     </Grid>
-
-                                    <ContentControl
-                                        x:Name="FooterPresenter"
-                                        Grid.Row="1"
-                                        Padding="20,0,20,20"
-                                        HorizontalAlignment="Right"
-                                        Content="{TemplateBinding Footer}"
-                                        Style="{StaticResource GlisseSlotStyle}" />
-
                                 </Grid>
                             </Grid>
                         </Grid>

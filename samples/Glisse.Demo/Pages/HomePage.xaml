@@ -1,0 +1,119 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:material="using:Glisse"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="34">
+
+        <!--
+            The opening: the library's name over a picture, with a handful of
+            its controls live beside it. They are real - press them.
+        -->
+        <Grid
+            x:Name="Hero"
+            Height="372"
+            CornerRadius="32">
+
+            <shell:Wallpaper material:GlassBackdrop.IsSource="True" Scene="Aurora" />
+
+            <Grid
+                Padding="48,40,44,40"
+                ColumnSpacing="32"
+                RequestedTheme="Dark">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel
+                    MaxWidth="470"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Spacing="12">
+                    <TextBlock
+                        CharacterSpacing="-20"
+                        FontFamily="{ThemeResource GlisseDisplayFontFamily}"
+                        FontSize="68"
+                        FontWeight="Bold"
+                        Foreground="#FFFFFFFF"
+                        Text="Glisse" />
+                    <TextBlock
+                        FontFamily="{ThemeResource GlisseFontFamily}"
+                        FontSize="17"
+                        Foreground="#E0FFFFFF"
+                        LineHeight="25"
+                        Text="Liquid Glass for WinUI 3. A full set of controls that frost, tint and bend whatever is behind them, with the springs that make them feel held."
+                        TextWrapping="Wrap" />
+                    <StackPanel
+                        Margin="0,14,0,0"
+                        Orientation="Horizontal"
+                        Spacing="10">
+                        <glisse:Button
+                            Click="OnBrowse"
+                            Content="Browse the controls"
+                            Size="Large"
+                            Variant="Filled" />
+                        <glisse:Button
+                            Click="OnGitHub"
+                            Content="GitHub"
+                            Size="Large">
+                            <glisse:Button.Icon>
+                                <FontIcon Glyph="&#xE943;" />
+                            </glisse:Button.Icon>
+                        </glisse:Button>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel
+                    x:Name="Cluster"
+                    Grid.Column="1"
+                    Width="270"
+                    VerticalAlignment="Center"
+                    Spacing="18">
+                    <glisse:SegmentedControl
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="View"
+                        Value="week">
+                        <glisse:GlisseItem Label="Day" Value="day" />
+                        <glisse:GlisseItem Label="Week" Value="week" />
+                        <glisse:GlisseItem Label="Month" Value="month" />
+                    </glisse:SegmentedControl>
+                    <glisse:SearchField AutomationProperties.Name="Search" />
+                    <Grid>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontFamily="{ThemeResource GlisseFontFamily}"
+                            FontSize="14"
+                            Foreground="{ThemeResource GlisseForegroundBrush}"
+                            Text="Wi-Fi" />
+                        <glisse:Switch
+                            HorizontalAlignment="Right"
+                            AutomationProperties.Name="Wi-Fi"
+                            IsOn="True" />
+                    </Grid>
+                    <glisse:Slider AutomationProperties.Name="Brightness" Value="62" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <glisse:Button Content="Share">
+                            <glisse:Button.Icon>
+                                <FontIcon Glyph="&#xE72D;" />
+                            </glisse:Button.Icon>
+                        </glisse:Button>
+                        <glisse:Stepper AutomationProperties.Name="Quantity" Value="2" />
+                        <glisse:Button AutomationProperties.Name="Add">
+                            <glisse:Button.Icon>
+                                <FontIcon Glyph="&#xE710;" />
+                            </glisse:Button.Icon>
+                        </glisse:Button>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <!-- Every control, by category, filled in from the catalog. -->
+        <StackPanel x:Name="Sections" Spacing="14" />
+
+    </StackPanel>
+</UserControl>

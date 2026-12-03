@@ -1,0 +1,139 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.DialogPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <Grid>
+        <StackPanel Spacing="32">
+
+            <shell:ControlExample
+                x:Name="Confirm"
+                Title="A question with two answers"
+                Description="A dialog is declared inline and opened by setting IsOpen. Two actions sit side by side; Escape, or a press outside the card, closes it without choosing.">
+                <StackPanel Spacing="14">
+                    <glisse:Button
+                        HorizontalAlignment="Center"
+                        Click="OnShowConfirm"
+                        Content="Delete project" />
+                    <TextBlock
+                        x:Name="ConfirmReadout"
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Nothing answered yet" />
+                </StackPanel>
+            </shell:ControlExample>
+
+            <shell:ControlExample
+                x:Name="Stacked"
+                Title="Three or more stack"
+                Description="Three capsules in a row stop being readable, so from three actions up the dialog stacks them, as iOS does.">
+                <StackPanel Spacing="14">
+                    <glisse:Button
+                        HorizontalAlignment="Center"
+                        Click="OnShowStacked"
+                        Content="Move to" />
+                    <TextBlock
+                        x:Name="StackedReadout"
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Nothing answered yet" />
+                </StackPanel>
+            </shell:ControlExample>
+
+            <shell:ControlExample
+                x:Name="Alert"
+                Title="One that has to be answered"
+                Description="With IsDismissible off, neither Escape nor a press outside closes it, and a screen reader announces it as an alert.">
+                <glisse:Button Click="OnShowAlert" Content="Expire the session" />
+            </shell:ControlExample>
+
+            <shell:ControlExample
+                x:Name="Custom"
+                Title="With something in it"
+                Description="Whatever is put inside the dialog appears between the description and the actions. Anything longer than a field or two belongs in a Modal.">
+                <StackPanel Spacing="14">
+                    <glisse:Button
+                        HorizontalAlignment="Center"
+                        Click="OnShowRename"
+                        Content="Rename" />
+                    <TextBlock
+                        x:Name="RenameReadout"
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Style="{StaticResource DemoBodyStyle}"
+                        Text="Name: Untitled" />
+                </StackPanel>
+            </shell:ControlExample>
+
+        </StackPanel>
+
+        <!-- Declared beside the page's content, not inside a stage: a dialog
+             takes the theme of where it is declared, and a stage forces its
+             own to suit its picture. -->
+
+        <glisse:Dialog
+            x:Name="ConfirmDialog"
+            Description="This cannot be undone."
+            Title="Delete this project?">
+            <glisse:Dialog.Actions>
+                <glisse:Button Click="OnConfirmCancel" Content="Cancel" />
+                <glisse:Button
+                    Click="OnConfirmDelete"
+                    Content="Delete"
+                    IsDestructive="True"
+                    Variant="Filled" />
+            </glisse:Dialog.Actions>
+        </glisse:Dialog>
+
+        <glisse:Dialog
+            x:Name="StackedDialog"
+            Description="Pick a place for it."
+            Title="Where should it go?">
+            <glisse:Dialog.Actions>
+                <glisse:Button
+                    Click="OnStackedChosen"
+                    Content="Inbox"
+                    Variant="Filled" />
+                <glisse:Button Click="OnStackedChosen" Content="Archive" />
+                <glisse:Button Click="OnStackedChosen" Content="Projects" />
+            </glisse:Dialog.Actions>
+        </glisse:Dialog>
+
+        <glisse:Dialog
+            x:Name="AlertDialog"
+            Description="Escape and a press outside will not close this one. It has to be answered."
+            IsDismissible="False"
+            Title="Your session has expired">
+            <glisse:Dialog.Actions>
+                <glisse:Button
+                    Click="OnAlertAnswered"
+                    Content="Sign in again"
+                    Variant="Filled" />
+            </glisse:Dialog.Actions>
+        </glisse:Dialog>
+
+        <glisse:Dialog
+            x:Name="RenameDialog"
+            Description="Give it a name you will recognise later."
+            Title="Rename">
+            <glisse:Dialog.Actions>
+                <glisse:Button Click="OnRenameCancel" Content="Cancel" />
+                <glisse:Button
+                    Click="OnRenameSave"
+                    Content="Save"
+                    Variant="Filled" />
+            </glisse:Dialog.Actions>
+            <glisse:Input
+                x:Name="RenameInput"
+                AutomationProperties.Name="Name"
+                IsClearable="True"
+                PlaceholderText="Name"
+                Text="Untitled" />
+        </glisse:Dialog>
+
+    </Grid>
+</UserControl>

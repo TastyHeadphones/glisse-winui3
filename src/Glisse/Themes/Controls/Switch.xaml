@@ -5,7 +5,12 @@
     xmlns:controls="using:Glisse.Controls">
 
     <Style x:Key="GlisseSwitchStyle" TargetType="controls:Switch">
+        <Setter Property="CornerRadius" Value="17" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlisseRingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:Switch">
@@ -24,64 +29,71 @@
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
-                                        <Setter Target="LayoutRoot.Opacity" Value="0.4" />
+                                        <Setter Target="LayoutRoot.Opacity" Value="0.35" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
 
-                        <!-- The track is glass too, so the thumb's lens has
-                             something of its own to bend, not just the page. -->
+                        <!-- A little frost under the track's colour, so it
+                             holds its shape over a busy backdrop. -->
                         <glisse:GlassLayer
                             x:Name="PART_Track"
                             BlurAmount="{ThemeResource GlisseBlur}"
-                            CornerRadius="15.5"
-                            Tint="{ThemeResource GlisseGlassColor}"
+                            CornerRadius="13"
+                            Tint="{ThemeResource GlisseGlassClearColor}"
                             Variant="Control" />
 
+                        <!-- css:lg-track when off, css:lg-on when on. The
+                             transition is the colour running along the track
+                             as the thumb crosses it. -->
                         <Border
                             x:Name="TrackFill"
                             Background="{ThemeResource GlisseOffBrush}"
-                            CornerRadius="15.5"
-                            IsHitTestVisible="False" />
+                            CornerRadius="13"
+                            IsHitTestVisible="False">
+                            <Border.BackgroundTransition>
+                                <BrushTransition Duration="0:0:0.2" />
+                            </Border.BackgroundTransition>
+                        </Border>
 
-                        <Border
-                            x:Name="TrackRim"
-                            BorderBrush="{ThemeResource GlisseRimBrush}"
-                            BorderThickness="{ThemeResource GlisseRimThickness}"
-                            CornerRadius="15.5"
-                            IsHitTestVisible="False"
-                            Opacity="{ThemeResource GlisseRimShine}" />
-
-                        <!-- The thumb: a circle of clear glass whose zoom is
-                             above 1, so it magnifies the track under it. Its
-                             travel is a composition translation set in code. -->
+                        <!-- The thumb: a capsule, wider than it is tall, white
+                             at rest. Held, it turns to clear glass and the
+                             track shows through it. Its travel is a
+                             composition translation set in code. -->
                         <Grid
                             x:Name="PART_Thumb"
                             Margin="2"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center">
 
+                            <!-- Wide and low rather than tight: a tight shadow
+                                 rings the knob like a bezel. -->
+                            <glisse:GlassShadow
+                                BlurRadius="6"
+                                CornerRadius="11"
+                                OffsetY="2"
+                                Color="{ThemeResource GlisseKnobShadowColor}" />
+
                             <glisse:GlassLayer
                                 x:Name="PART_ThumbMaterial"
                                 BlurAmount="2"
-                                CornerRadius="13.5"
+                                CornerRadius="11"
                                 Saturation="1.1"
-                                Tint="#F2FFFFFF"
-                                Variant="Clear"
-                                Zoom="{ThemeResource GlisseLensZoom}" />
+                                Tint="{ThemeResource GlisseKnobColor}"
+                                Variant="Clear" />
 
                             <Border
                                 x:Name="ThumbShine"
                                 Background="{ThemeResource GlisseLensShineBrush}"
-                                CornerRadius="13.5"
+                                CornerRadius="11"
                                 IsHitTestVisible="False" />
 
                             <Border
                                 x:Name="ThumbRim"
-                                BorderBrush="#40000000"
+                                BorderBrush="{ThemeResource GlisseKnobEdgeBrush}"
                                 BorderThickness="0.5"
-                                CornerRadius="13.5"
+                                CornerRadius="11"
                                 IsHitTestVisible="False" />
 
                         </Grid>

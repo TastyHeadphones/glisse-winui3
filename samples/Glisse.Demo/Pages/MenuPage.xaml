@@ -1,0 +1,115 @@
+<UserControl
+    x:Class="Glisse.Demo.Pages.MenuPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:glisse="using:Glisse.Controls"
+    xmlns:shell="using:Glisse.Demo.Shell">
+
+    <StackPanel Spacing="32">
+
+        <shell:ControlExample
+            x:Name="Basic"
+            Title="A menu"
+            Description="A round button that opens a card of actions. The card grows out of the corner it is aligned to, which is what makes it read as unfolding from the button and not as appearing over it."
+            StageMinHeight="340">
+            <StackPanel VerticalAlignment="Top" Spacing="14">
+                <glisse:Menu
+                    x:Name="Demo"
+                    HorizontalAlignment="Center"
+                    AutomationProperties.Name="Actions">
+                    <glisse:GlisseMenuItem Label="Rename" Selected="OnChosen">
+                        <glisse:GlisseMenuItem.Icon>
+                            <FontIcon Glyph="&#xE8AC;" />
+                        </glisse:GlisseMenuItem.Icon>
+                    </glisse:GlisseMenuItem>
+                    <glisse:GlisseMenuItem Label="Duplicate" Selected="OnChosen">
+                        <glisse:GlisseMenuItem.Icon>
+                            <FontIcon Glyph="&#xE8C8;" />
+                        </glisse:GlisseMenuItem.Icon>
+                    </glisse:GlisseMenuItem>
+                    <glisse:GlisseMenuItem
+                        IsEnabled="False"
+                        Label="Move to"
+                        Selected="OnChosen">
+                        <glisse:GlisseMenuItem.Icon>
+                            <FontIcon Glyph="&#xE8DE;" />
+                        </glisse:GlisseMenuItem.Icon>
+                    </glisse:GlisseMenuItem>
+                    <glisse:GlisseMenuSeparator />
+                    <glisse:GlisseMenuItem
+                        IsDestructive="True"
+                        Label="Delete"
+                        Selected="OnChosen">
+                        <glisse:GlisseMenuItem.Icon>
+                            <FontIcon Glyph="&#xE74D;" />
+                        </glisse:GlisseMenuItem.Icon>
+                    </glisse:GlisseMenuItem>
+                </glisse:Menu>
+                <TextBlock
+                    x:Name="Readout"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Nothing chosen yet" />
+            </StackPanel>
+
+            <shell:ControlExample.Options>
+                <StackPanel Spacing="14">
+                    <shell:OptionField Label="Alignment">
+                        <glisse:SegmentedControl
+                            x:Name="AlignmentPicker"
+                            HorizontalAlignment="Left"
+                            AutomationProperties.Name="Alignment"
+                            Size="Small"
+                            Value="End"
+                            ValueChanged="OnPicked">
+                            <glisse:GlisseItem Label="Start" Value="Start" />
+                            <glisse:GlisseItem Label="End" Value="End" />
+                        </glisse:SegmentedControl>
+                    </shell:OptionField>
+                </StackPanel>
+            </shell:ControlExample.Options>
+        </shell:ControlExample>
+
+        <shell:ControlExample
+            x:Name="Context"
+            Title="A context menu"
+            Description="Wrap anything in a ContextMenu, and a right-click - or a long press on a touch screen - opens the same card where the pointer is."
+            StageMinHeight="340">
+            <StackPanel Spacing="14">
+                <glisse:ContextMenu AutomationProperties.Name="File actions">
+                    <glisse:ContextMenu.Items>
+                        <glisse:GlisseMenuItem Label="Open" Selected="OnContextChosen" />
+                        <glisse:GlisseMenuItem Label="Open in new window" Selected="OnContextChosen" />
+                        <glisse:GlisseMenuSeparator />
+                        <glisse:GlisseMenuItem Label="Copy" Selected="OnContextChosen" />
+                        <glisse:GlisseMenuItem Label="Paste" Selected="OnContextChosen" />
+                        <glisse:GlisseMenuSeparator />
+                        <glisse:GlisseMenuItem
+                            IsDestructive="True"
+                            Label="Delete"
+                            Selected="OnContextChosen" />
+                    </glisse:ContextMenu.Items>
+                    <glisse:Glass
+                        Width="380"
+                        Height="150"
+                        CornerRadius="26"
+                        Variant="Regular">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource DemoBodyStyle}"
+                            Text="Right-click anywhere in here" />
+                    </glisse:Glass>
+                </glisse:ContextMenu>
+                <TextBlock
+                    x:Name="ContextReadout"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Style="{StaticResource DemoBodyStyle}"
+                    Text="Nothing chosen yet" />
+            </StackPanel>
+        </shell:ControlExample>
+
+    </StackPanel>
+</UserControl>

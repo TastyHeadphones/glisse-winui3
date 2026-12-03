@@ -533,7 +533,62 @@ public partial class Sidebar : ContentControl
     {
         foreach (var row in VisualTreeWalk.Descendants(this).OfType<ISidebarSelectable>())
         {
-            row.SetSelected(SelectedValue is not null && row.RowValue == SelectedValue);
+            var selected = SelectedValue is not null && row.RowValue == SelectedValue;
+            row.SetSelected(selected);
+
+            if (selected && row is FrameworkElement element)
+            {
+                // After layout: a selection made before the panel has been
+                // arranged has no position to scroll to yet.
+                DispatcherQueue.TryEnqueue(
+                    Microsoft.UI.Dispatching.DispatcherQueuePriority.Low,
+                    () => Reveal(element));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Scrolls the panel's own list, and nothing else, until the current row
+    /// is in sight. A place picked from somewhere other than the sidebar - a
+    /// search, a link on a page - would otherwise be current out of view.
+    /// </summary>
+    /// <remarks>
+    /// The framework's own bring-into-view is not used: it carries on up the
+    /// tree and would scroll the page the sidebar is on as well.
+    /// </remarks>
+    private void Reveal(FrameworkElement row)
+    {
+        const double Clearance = 8d;
+
+        var scroller = VisualTreeWalk.Ancestor<ScrollViewer>(row);
+
+        if (scroller is null
+            || scroller.ViewportHeight <= 0
+            || !ReferenceEquals(VisualTreeWalk.Ancestor<Sidebar>(scroller), this))
+        {
+            return;
+        }
+
+        try
+        {
+            var top = row.TransformToVisual(scroller).TransformPoint(new Windows.Foundation.Point(0, 0)).Y;
+            var bottom = top + row.ActualHeight;
+
+            if (top < Clearance)
+            {
+                scroller.ChangeView(null, Math.Max(0d, scroller.VerticalOffset + top - Clearance), null);
+            }
+            else if (bottom > scroller.ViewportHeight - Clearance)
+            {
+                scroller.ChangeView(
+                    null,
+                    scroller.VerticalOffset + bottom - scroller.ViewportHeight + Clearance,
+                    null);
+            }
+        }
+        catch (Exception)
+        {
+            // The row left the tree between the selection and this pass.
         }
     }
 
@@ -594,15 +649,22 @@ internal static class SidebarSlide
 
         var opening = width > panel.ActualWidth;
 
+        // The panel floats inside its column: css:lg-sidebar-width is the
+        // panel, and the inset on either side of it is extra. A column only as
+        // wide as the panel would cut the panel off by exactly that inset.
+        var room = width > 0
+            ? width + panel.Margin.Left + panel.Margin.Right
+            : 0d;
+
         if (!animate || !SystemPreferences.AnimationsEnabled || panel.ActualWidth <= 0)
         {
             panel.Width = width;
-            owner.Width = width;
+            owner.Width = room;
             return;
         }
 
         Run(panel, "Width", panel.ActualWidth, width, opening);
-        Run(owner, "Width", owner.ActualWidth, width, opening);
+        Run(owner, "Width", owner.ActualWidth, room, opening);
     }
 
     /// <summary>
@@ -687,7 +749,7 @@ internal static class SidebarSlide
 }
 
 /// <summary>The button that opens and closes the sidebar.</summary>
-public partial class SidebarTrigger : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
+public partial class SidebarTrigger : Microsoft.UI.Xaml.Controls.Button
 {
     private ISidebarScope? _scope;
 
@@ -774,13 +836,16 @@ public partial class SidebarSeparator : Control
 /// <summary>
 /// A labelled group of rows, optionally one that folds away.
 /// </summary>
-public partial class SidebarGroup : ContentControl
+public partial class SidebarGroup : ContentControl, ISidebarRow
 {
     private const string LabelPartName = "PART_Label";
     private const string BodyPartName = "PART_Body";
+    private const string HeadingPartName = "PART_Heading";
 
     private ButtonBase? _label;
     private FrameworkElement? _body;
+    private FrameworkElement? _heading;
+    private bool _railed;
 
     public SidebarGroup()
     {
@@ -861,6 +926,7 @@ public partial class SidebarGroup : ContentControl
 
         _label = GetTemplateChild(LabelPartName) as ButtonBase;
         _body = GetTemplateChild(BodyPartName) as FrameworkElement;
+        _heading = GetTemplateChild(HeadingPartName) as FrameworkElement;
 
         if (_label is not null)
         {
@@ -869,6 +935,26 @@ public partial class SidebarGroup : ContentControl
 
         UpdateChrome();
         ApplyExpansion(animate: false);
+        ApplyRail();
+    }
+
+    /// <summary>
+    /// On a rail there is no room for a heading, and a heading cut off after
+    /// three letters is worse than none: the rows close up and their icons
+    /// carry the grouping.
+    /// </summary>
+    void ISidebarRow.SetRailed(bool railed)
+    {
+        _railed = railed;
+        ApplyRail();
+    }
+
+    private void ApplyRail()
+    {
+        if (_heading is not null)
+        {
+            _heading.Visibility = _railed ? Visibility.Collapsed : Visibility.Visible;
+        }
     }
 
     private void UpdateChrome()
@@ -1282,7 +1368,7 @@ public partial class SidebarMenuButton : Microsoft.UI.Xaml.Controls.Primitives.B
 }
 
 /// <summary>A small button at the end of a row: rename, remove, add.</summary>
-public partial class SidebarMenuAction : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase, ISidebarRow
+public partial class SidebarMenuAction : Microsoft.UI.Xaml.Controls.Button, ISidebarRow
 {
     public SidebarMenuAction()
     {
@@ -1359,7 +1445,7 @@ public partial class SidebarMenuSubItem : ContentControl
 
 /// <summary>A destination inside a nested menu.</summary>
 public partial class SidebarMenuSubButton
-    : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase, ISidebarRow, ISidebarSelectable
+    : Microsoft.UI.Xaml.Controls.Button, ISidebarRow, ISidebarSelectable
 {
     public SidebarMenuSubButton()
     {
@@ -1437,7 +1523,7 @@ public partial class SidebarMenuSubButton
         return new SidebarMenuSubButtonAutomationPeer(this);
     }
 
-    private sealed partial class SidebarMenuSubButtonAutomationPeer : FrameworkElementAutomationPeer
+    private sealed partial class SidebarMenuSubButtonAutomationPeer : ButtonAutomationPeer
     {
         internal SidebarMenuSubButtonAutomationPeer(SidebarMenuSubButton owner)
             : base(owner)

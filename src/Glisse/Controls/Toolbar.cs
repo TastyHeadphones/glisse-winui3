@@ -355,7 +355,7 @@ public partial class Toolbar : Control
 }
 
 /// <summary>One button inside a toolbar group. Internal chrome.</summary>
-public partial class ToolbarButton : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
+public partial class ToolbarButton : Microsoft.UI.Xaml.Controls.Button
 {
     public ToolbarButton()
     {

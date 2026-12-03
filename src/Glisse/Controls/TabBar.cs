@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Markup;
@@ -93,6 +94,7 @@ public partial class TabBar : Control
         foreach (var tab in _tabs.Children.OfType<TabButton>())
         {
             tab.Click -= OnTabClick;
+            tab.SizeChanged -= OnTabSizeChanged;
         }
 
         _tabs.Children.Clear();
@@ -109,10 +111,21 @@ public partial class TabBar : Control
             };
 
             tab.Click += OnTabClick;
+            tab.SizeChanged += OnTabSizeChanged;
             _tabs.Children.Add(tab);
         }
 
         UpdateSelection(animate: false);
+    }
+
+    /// <summary>
+    /// The thumb is placed from the chosen tab's arranged bounds, and a tab
+    /// can be arranged without the bar itself changing size.
+    /// </summary>
+    private void OnTabSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        _slider?.Invalidate();
+        SyncThumb(animate: false);
     }
 
     private void OnTabClick(object sender, RoutedEventArgs args)
@@ -198,7 +211,7 @@ public partial class TabBar : Control
 }
 
 /// <summary>One tab: an optional icon above a label. Internal chrome.</summary>
-public partial class TabButton : Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
+public partial class TabButton : Microsoft.UI.Xaml.Controls.Button
 {
     public TabButton()
     {
@@ -258,7 +271,7 @@ public partial class TabButton : Microsoft.UI.Xaml.Controls.Primitives.ButtonBas
         return new TabButtonAutomationPeer(this);
     }
 
-    private sealed partial class TabButtonAutomationPeer : FrameworkElementAutomationPeer
+    private sealed partial class TabButtonAutomationPeer : ButtonAutomationPeer, ISelectionItemProvider
     {
         private readonly TabButton _owner;
 
@@ -266,6 +279,27 @@ public partial class TabButton : Microsoft.UI.Xaml.Controls.Primitives.ButtonBas
             : base(owner)
         {
             _owner = owner;
+        }
+
+        public bool IsSelected => _owner.IsSelected;
+
+        public IRawElementProviderSimple? SelectionContainer => null;
+
+        public void AddToSelection() => Select();
+
+        public void RemoveFromSelection()
+        {
+            // One is always chosen; choosing another is what clears this one.
+        }
+
+        // Choosing a row is pressing it, so the two patterns share one path.
+        public void Select() => Invoke();
+
+        protected override object GetPatternCore(PatternInterface patternInterface)
+        {
+            return patternInterface == PatternInterface.SelectionItem
+                ? this
+                : base.GetPatternCore(patternInterface);
         }
 
         protected override AutomationControlType GetAutomationControlTypeCore()
