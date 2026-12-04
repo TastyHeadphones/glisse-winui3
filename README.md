@@ -3,12 +3,44 @@
 A WinUI 3 port of [Glisse](https://github.com/0kzh/glisse), Kelvin Zhang's
 faithful implementation of Apple's Liquid Glass for the web.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
+  <img src="docs/images/home-light.png" alt="The Glisse Gallery demo app. A sidebar lists every control; the home page opens on a colourful banner carrying a segmented control, a search field, a switch, a slider and buttons, all made of glass.">
+</picture>
+
 The glass here is real. Every surface samples the live pixels behind it through
 a composition backdrop brush and a Win2D effect graph — blur, saturation, tint —
 and a lens genuinely magnifies what it sits over. Presses stretch and frost,
 thumbs spring, sheets are thrown and settle. The web library's CSS custom
 properties are carried across one for one as XAML resources, so a token changed
 in one place re-tints, re-frosts or re-shapes the whole set.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/glass.png" alt="The Glass page in the light theme: a frosted pane over a colourful picture, with options for variant, blur, corner radius and tint beside it.">
+      <br><b>Glass</b> — frosted, tinted and lit along its rim, by whatever is behind it.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/modal.png" alt="A modal in the dark theme: a New event form with a text field, a select, a segmented control, a stepper, a checkbox and two buttons.">
+      <br><b>Modal</b> — a whole form of glass controls, floating over the page.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/menu.png" alt="A menu in the dark theme: a card of actions - Rename, Duplicate, Move to, Delete - opened out of a round button.">
+      <br><b>Menu</b> — a card that unfolds out of the button that opened it.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/dialog.png" alt="A dialog in the light theme asking Delete this project, with Cancel and a red Delete button.">
+      <br><b>Dialog</b> — a question that waits for its answer.
+    </td>
+  </tr>
+</table>
+
+The pictures are of the demo app in this repository, in its light and dark
+themes. [Run it yourself](#the-demo) to see what they cannot show: the presses,
+the springs and the sheets.
 
 ```xml
 xmlns:glisse="using:Glisse.Controls"
